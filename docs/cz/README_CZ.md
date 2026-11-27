@@ -1,6 +1,6 @@
 [🇨🇿 **Česky**](../cz/README_CZ.md) | [🇬🇧 English](../en/README.md)
 
-# Dokumentace Lístečků — 2.0.14
+# Dokumentace Lístečků — 2.0.15
 
 [Česky](README_CZ.md) · [English](../en/README.md) · [Hlavní README](../../README.md)
 

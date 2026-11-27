@@ -1,5 +1,12 @@
 # Přehled změn
 
+## 2.0.15 — 2026-11-27
+
+- Opraven pád aplikace na Nextcloudu 35: `PageController` používá podporované rozhraní `OCP\App\IAppManager` místo neexistujícího `OCP\IAppManager`.
+- Doplněna předvydávací kontrola správného rozhraní pro dependency injection, kterou běžná kontrola PHP syntaxe neodhalí.
+- Opraveny URL screenshotů na veřejně dostupnou cestu `hacesoft/nextcloud-stickynotes` v raw GitHubu. Původní obrázky i ikona zůstávají beze změny a mimo instalační balíček.
+- Sjednocena verze JS/CSS a dokumentace, bez migrace databáze nebo změny uložených lístečků.
+
 ## 2.0.14 — 2026-11-12
 
 - Rozšířena a přehledně naformátována metadata `info.xml`: názvy, souhrny a plné popisy ve všech 11 podporovaných jazycích; z nabídky Prostředky odstraněny tři nadbytečné odkazy na dokumentaci, domovská stránka zůstává.

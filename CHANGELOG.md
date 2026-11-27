@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.15 — 2026-11-27
+
+- Fixed the fatal error when opening Sticky Notes on Nextcloud 35: `PageController` now injects the supported `OCP\App\IAppManager` interface instead of the removed/nonexistent `OCP\IAppManager`.
+- Added a build-time regression check for the Nextcloud 35 dependency-injection interface.
+- Corrected App Store screenshot links to the publicly reachable `hacesoft/nextcloud-stickynotes` raw GitHub URL path. The original images and icon are unchanged and remain outside the installed runtime.
+- Updated versioned frontend assets and CZ/EN documentation; no database, note-content, permission or schema migration.
+
 ## 2.0.14 — 2026-11-12
 
 - Expanded and reformatted App Store `info.xml` with localized names, summaries and full descriptions in all 11 supported languages; removed redundant user/admin/developer Resources links while retaining the project homepage.

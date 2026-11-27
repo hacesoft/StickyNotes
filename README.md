@@ -1,6 +1,6 @@
 [🇨🇿 Česky](README_CZ.md) | [🇬🇧 **English**](README.md)
 
-# Sticky Notes 2.0.14
+# Sticky Notes 2.0.15
 
 Sticky Notes is a Nextcloud application for colorful personal and shared notes, tasks with deadlines, categories, Dashboard widgets and optional notifications. Notes can be shared with users or groups with view/edit permissions.
 
@@ -29,7 +29,7 @@ sudo sh install.sh
 
 Do not execute it on a production Nextcloud instance simply because it is included on GitHub. Review the script, deployment requirements and backups first. Likewise, `sudo sh uninstall.sh` is for maintainers of that Docker deployment, not the normal Apps interface.
 
-`sh build-release.sh` creates one public `hc_stickynotes-2.0.14-full-source.zip` **input ZIP for Hacesoft Publisher**, plus the two **unsigned internal build artifacts** `hc_stickynotes-2.0.14.zip` and `hc_stickynotes-2.0.14.tar.gz` required by Publisher 0.3.34. Only the `-full-source.zip` is submitted to Publisher. Publisher verifies the runtime and handles signing and publication; none of these build artifacts is a signed App Store package. Official releases undergo Hacesoft Publisher CP21 / HDS checks and app-signing separately, using the maintainer's private key (never distributed in this repository).
+`sh build-release.sh` creates one public `hc_stickynotes-2.0.15-full-source.zip` **input ZIP for Hacesoft Publisher**, plus the two **unsigned internal build artifacts** `hc_stickynotes-2.0.15.zip` and `hc_stickynotes-2.0.15.tar.gz` required by Publisher 0.3.34. Only the `-full-source.zip` is submitted to Publisher. Publisher verifies the runtime and handles signing and publication; none of these build artifacts is a signed App Store package. Official releases undergo Hacesoft Publisher CP21 / HDS checks and app-signing separately, using the maintainer's private key (never distributed in this repository).
 
 [Developer guide](docs/en/DEVELOPMENT.md) · [Update guide](docs/en/UPDATE.md)
 

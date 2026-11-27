@@ -1,6 +1,6 @@
 [🇨🇿 Česky](../cz/UPDATE_CZ.md) | [🇬🇧 **English**](UPDATE.md)
 
-# Updating Sticky Notes 2.0.14
+# Updating Sticky Notes 2.0.15
 
 **Recommended (App Store):** Back up the Nextcloud database and application data. Confirm that Hacesoft Shared App Core 0.18.8+ is enabled; then use **Nextcloud → Apps → Updates** for the officially signed release. Do not replace a managed App Store installation with files from a GitHub source ZIP.
 

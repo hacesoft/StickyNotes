@@ -1,6 +1,6 @@
 [🇨🇿 **Česky**](UPDATE_CZ.md) | [🇬🇧 English](../en/UPDATE.md)
 
-# Aktualizace Žlutých lístečků 2.0.14
+# Aktualizace Žlutých lístečků 2.0.15
 
 **Doporučeno (App Store):** Zálohujte databázi Nextcloudu i data aplikace. Ověřte, že Hacesoft Shared App Core 0.18.8+ je zapnuté, a aktualizujte oficiálně podepsané vydání pomocí **Nextcloud → Aplikace → Aktualizace**. Nesnažte se nahradit instalaci spravovanou App Store soubory ze zdrojového ZIPu GitHubu.
 

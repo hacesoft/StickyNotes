@@ -1,6 +1,6 @@
 [🇨🇿 **Česky**](INSTALL_CZ.md) | [🇬🇧 English](../en/INSTALL.md)
 
-# Instalace Žlutých lístečků 2.0.14
+# Instalace Žlutých lístečků 2.0.15
 
 ## Doporučeno: podepsané vydání z Nextcloud App Store
 

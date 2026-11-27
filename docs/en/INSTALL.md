@@ -1,6 +1,6 @@
 [🇨🇿 Česky](../cz/INSTALL_CZ.md) | [🇬🇧 **English**](INSTALL.md)
 
-# Installing Sticky Notes 2.0.14
+# Installing Sticky Notes 2.0.15
 
 ## Recommended: install the signed App Store release
 

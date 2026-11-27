@@ -1,6 +1,6 @@
 [🇨🇿 Česky](../cz/README_CZ.md) | [🇬🇧 **English**](../en/README.md)
 
-# Sticky Notes documentation — 2.0.14
+# Sticky Notes documentation — 2.0.15
 
 [English](README.md) · [Česky](../cz/README_CZ.md) · [Main README](../../README.md)
 

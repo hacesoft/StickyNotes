@@ -1,6 +1,6 @@
 [🇨🇿 **Česky**](README_CZ.md) | [🇬🇧 English](README.md)
 
-# Žluté lístečky 2.0.14
+# Žluté lístečky 2.0.15
 
 Aplikace Sticky Notes pro Nextcloud: barevné osobní a sdílené poznámky, úkoly s termíny, kategorie, widget Dashboardu a volitelná oznámení. Lístečky lze sdílet s uživateli nebo skupinami s právem prohlížení či úprav.
 
@@ -29,7 +29,7 @@ sudo sh install.sh
 
 Nespouštějte jej na produkčním serveru jen proto, že je na GitHubu. Nejprve prostudujte skript, způsob nasazení a zálohování. Také `sudo sh uninstall.sh` slouží správcům tohoto Dockerového nasazení, nikoli k běžnému odebrání aplikace přes rozhraní Nextcloudu.
 
-`sh build-release.sh` připraví **jediný veřejný vstupní ZIP** `hc_stickynotes-2.0.14-full-source.zip` pro Hacesoft Publisher a dále dva **interní nepodepsané sestavovací výstupy** `hc_stickynotes-2.0.14.zip` a `hc_stickynotes-2.0.14.tar.gz`, které vyžaduje Publisher 0.3.34. Publisheru se předává pouze `-full-source.zip`. Runtime kontroluje, podepisuje a publikuje Publisher; sestavení **není podpis ani publikace**. Oficiální vydání následně prochází kontrolami Hacesoft Publisher CP21 / HDS a podpisem soukromým klíčem správce, který se nikdy nezveřejňuje.
+`sh build-release.sh` připraví **jediný veřejný vstupní ZIP** `hc_stickynotes-2.0.15-full-source.zip` pro Hacesoft Publisher a dále dva **interní nepodepsané sestavovací výstupy** `hc_stickynotes-2.0.15.zip` a `hc_stickynotes-2.0.15.tar.gz`, které vyžaduje Publisher 0.3.34. Publisheru se předává pouze `-full-source.zip`. Runtime kontroluje, podepisuje a publikuje Publisher; sestavení **není podpis ani publikace**. Oficiální vydání následně prochází kontrolami Hacesoft Publisher CP21 / HDS a podpisem soukromým klíčem správce, který se nikdy nezveřejňuje.
 
 [Vývojářská dokumentace](docs/cz/DEVELOPMENT_CZ.md) · [Aktualizace](docs/cz/UPDATE_CZ.md)
 
