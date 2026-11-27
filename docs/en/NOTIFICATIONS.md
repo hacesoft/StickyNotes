@@ -4,9 +4,9 @@
 
 [English](NOTIFICATIONS.md) | [Česky](../cz/NOTIFICATIONS_CZ.md) | [← Documentation](../en/README.md)
 
-## Version 2.0.9
+## Notification channels
 
-Sticky Notes 2.0.9 supports two independent notification channels: built-in Nextcloud notifications and optional ntfy delivery. Preferences are stored **per user**.
+Sticky Notes supports two independent notification channels: built-in Nextcloud notifications and optional ntfy delivery. Preferences are stored **per user**.
 
 Each user can enable or disable Nextcloud notifications, enable ntfy, and configure a personal server URL, topic and optional access token. The token is encrypted through Nextcloud's crypto service and is not returned to the browser after saving.
 

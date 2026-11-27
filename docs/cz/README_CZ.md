@@ -1,22 +1,25 @@
-[🇨🇿 **Česky**](../cz/README_CZ.md) | [🇬🇧 English](../en/README.md)
+# Žluté lístečky – dokumentace
 
-# Dokumentace Lístečků — 2.0.15
+**Česky** · [English](../en/README.md) · [Přehled projektu](../../README_CZ.md)
 
-[Česky](README_CZ.md) · [English](../en/README.md) · [Hlavní README](../../README.md)
+Vítejte v dokumentaci aplikace **Hacesoft Žluté lístečky** pro Nextcloud. Začněte [uživatelskou příručkou](USER_GUIDE_CZ.md) nebo vyberte konkrétní téma.
 
-- [Instalace a kontrola dat](../cz/INSTALL_CZ.md)
-- [Instalace](../cz/INSTALL_CZ.md) · [Aktualizace](../cz/UPDATE_CZ.md) · [Struktura zdrojů](../en/DEVELOPMENT.md)
-- [Uživatelská příručka](../cz/USER_GUIDE_CZ.md) · [Editor](../cz/EDITOR_CZ.md) · [Kategorie](../cz/CATEGORIES_CZ.md)
-- [Sdílení a práva](../cz/SHARING_CZ.md) · [Dashboard](../cz/DASHBOARD_CZ.md)
-- [Nastavení](../cz/SETTINGS_CZ.md) · [Oznámení](../cz/NOTIFICATIONS_CZ.md)
+## Používání aplikace
 
+- [Uživatelská příručka: poznámky, úkoly, vyhledávání a filtry](USER_GUIDE_CZ.md)
+- [Editor lístečků](EDITOR_CZ.md) · [Kategorie a vzhled](CATEGORIES_CZ.md)
+- [Sdílení, oprávnění a přiřazování](SHARING_CZ.md)
+- [Widget nástěnky](DASHBOARD_CZ.md) · [Mobilní rozhraní](MOBILNI_LAYOUT.md)
+- [Oznámení a připomínky](NOTIFICATIONS_CZ.md) · [Nastavení aplikace](SETTINGS_CZ.md)
 
-Povinná závislost: nainstalujte a zapněte [Core](https://github.com/hacesoft/core) verze 0.18.8 nebo novější. [Hlavní český README](../../README_CZ.md).
+## Instalace a správa
 
-## Jazykové mutace
+- [Instalace přes Nextcloud App Store](INSTALL_CZ.md) · [Aktualizace a zálohování](UPDATE_CZ.md)
+- [Docker nasazení pouze pro vývojáře](DEVELOPMENT_CZ.md)
+- [Obnova vývojářské instalace](OPRAVA_INSTALACE.md)
 
-Rozhraní aplikace podporuje všech 11 jazyků: čeština (`cs`), angličtina (`en`), němčina (`de`), španělština (`es`), francouzština (`fr`), italština (`it`), nizozemština (`nl`), polština (`pl`), portugalština (`pt`), slovenština (`sk`) a ukrajinština (`uk`). Nepodporovaný jazyk i jednotlivý chybějící překlad používají angličtinu (EN). Katalogy obsahují shodnou úplnou sadu klíčů a zachovávají proměnné ve zprávách. Texty pocházející přímo ze serveru či komponent Core se řídí lokalizací těchto služeb. Návody a vývojová dokumentace jsou pouze CZ a EN.
+**Požadavky:** Nextcloud 35, PHP 8.3+ a zapnutá aplikace [Hacesoft Shared App Core 0.18.8+](https://github.com/hacesoft/core). Běžná instalace je z podepsaného App Storu; zdrojový ZIP a `install.sh` jsou pouze pro vývojáře.
 
-Při každé další úpravě aplikace se ověří jazyky proti společné sadě `cs`, `en`, `de`, `es`, `fr`, `it`, `nl`, `pl`, `pt`, `sk`, `uk`. Doplní se chybějící jazyky i překladové klíče, prověří se výběr jazyka podle Nextcloudu a aktualizuje seznam skutečně podporovaných jazyků. Přítomnost souboru není důkaz úplného překladu. Návody a vývojová dokumentace se vydávají pouze česky a anglicky.
+## Obrázky a vydání
 
-Překlady se před oficiálním vydáním kontrolují v rámci Hacesoft Publisher HDS/CP21 (interní testy nejsou součástí veřejného zdrojového ZIPu).
+Screenshoty jsou samostatně na [GitHubu v `screenshot/`](https://github.com/hacesoft/StickyNotes/tree/main/screenshot) a v README a App Storu se načítají odkazy. **Nejsou součástí zdrojových ani instalačních archivů ZIP/TAR.GZ.** Povinná ikona aplikace `src/img/app.svg` je součástí instalačního balíčku.

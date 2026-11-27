@@ -6,7 +6,6 @@
 
 Sticky Notes includes a widget for the Nextcloud Dashboard.
 
-<img width="351" height="569" alt="Sticky Notes – Dashboard widget" src="https://github.com/user-attachments/assets/e11025bc-9568-43ec-abec-431529528306" />
 
 ## Purpose
 

@@ -1,20 +1,25 @@
-[🇨🇿 Česky](../cz/README_CZ.md) | [🇬🇧 **English**](../en/README.md)
+# Sticky Notes – Documentation
 
-# Sticky Notes documentation — 2.0.15
+**English** · [Česky](../cz/README_CZ.md) · [Project overview](../../README.md)
 
-[English](README.md) · [Česky](../cz/README_CZ.md) · [Main README](../../README.md)
+Welcome to the documentation of **Hacesoft Sticky Notes** for Nextcloud. Start with the [user guide](USER_GUIDE.md), or open a topic below.
 
-- [Installation and checks](../en/INSTALL.md)
-- [Installation](../en/INSTALL.md) · [Updates](../en/UPDATE.md) · [Development and source layout](../en/DEVELOPMENT.md)
-- [User guide](../en/USER_GUIDE.md) · [Editor](../en/EDITOR.md) · [Categories](../en/CATEGORIES.md)
-- [Sharing and permissions](../en/SHARING.md) · [Dashboard](../en/DASHBOARD.md)
-- [Settings](../en/SETTINGS.md) · [Notifications](../en/NOTIFICATIONS.md)
+## Using the application
 
+- [User guide: notes, tasks, search and filters](USER_GUIDE.md)
+- [Rich-text editor](EDITOR.md) · [Categories and note appearance](CATEGORIES.md)
+- [Sharing, permissions and assignments](SHARING.md)
+- [Dashboard widget](DASHBOARD.md) · [Mobile layout](MOBILE_LAYOUT.md)
+- [Notifications and reminders](NOTIFICATIONS.md) · [Application settings](SETTINGS.md)
 
-Required dependency: install and enable [Core](https://github.com/hacesoft/core) version 0.18.8 or newer. [Main English README](../../README.md).
+## Installation and maintenance
 
-## Languages
+- [Install from Nextcloud App Store](INSTALL.md) · [Updates and backups](UPDATE.md)
+- [Developer-only Docker deployment](DEVELOPMENT.md)
+- [Developer-only installation recovery](INSTALLER_RECOVERY.md)
 
-The application UI supports all 11 languages: Czech (`cs`), English (`en`), German (`de`), Spanish (`es`), French (`fr`), Italian (`it`), Dutch (`nl`), Polish (`pl`), Portuguese (`pt`), Slovak (`sk`) and Ukrainian (`uk`). Unsupported languages and individual missing translations fall back to English (EN). Every catalog has the same complete key set and preserves message placeholders. Text returned directly by the server or Core components follows those services’ localization. Guides and development documentation are available only in Czech and English.
+**Requirements:** Nextcloud 35, PHP 8.3+, and enabled [Hacesoft Shared App Core 0.18.8+](https://github.com/hacesoft/core). The signed App Store release is the supported installation path; GitHub source archives and `install.sh` are for developers only.
 
+## Images and releases
 
+Screenshots are hosted separately at the [GitHub `screenshot/` directory](https://github.com/hacesoft/StickyNotes/tree/main/screenshot), linked from the READMEs and App Store metadata. They are **not included in source or runtime ZIP/TAR.GZ packages**. The app icon `src/img/app.svg` is a mandatory runtime asset and remains included.

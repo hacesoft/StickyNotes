@@ -1,53 +1,44 @@
-[🇨🇿 Česky](README_CZ.md) | [🇬🇧 **English**](README.md)
+# Hacesoft Sticky Notes – Notes and tasks for Nextcloud
 
-# Sticky Notes 2.0.15
+**English** · [Česky](README_CZ.md)
 
-Sticky Notes is a Nextcloud application for colorful personal and shared notes, tasks with deadlines, categories, Dashboard widgets and optional notifications. Notes can be shared with users or groups with view/edit permissions.
+**Sticky Notes (Žluté lístečky)** helps you keep colorful notes and simple tasks inside your Nextcloud. Organize notes by category, share them with people or groups, assign tasks and see selected notes on your Dashboard.
 
-![Sticky Notes overview](screenshot/01.png)
+## Features
 
-## Install — Nextcloud App Store (recommended)
+- **Notes and tasks:** rich-text notes, priority, deadlines, pinning and completion status.
+- **Categories and appearance:** personal and shared category management, colors and note styles.
+- **Sharing and assignments:** access for Nextcloud users and groups, with available view/edit permissions.
+- **Reminders:** configurable Nextcloud notifications and optional ntfy notifications.
+- **Dashboard:** selected notes visible directly in Nextcloud Dashboard.
+- **Everyday use:** search, filtering, sorting, manual order and a responsive layout for phones and desktops.
+- **Languages:** 11 supported interface languages; English fallback.
 
-**For regular users and administrators, install the official signed release through Nextcloud, not by executing the GitHub source installer.**
+## Screenshots
 
-1. In Nextcloud, sign in as an administrator and open **Apps**.
-2. Find **Sticky Notes** (`hc_stickynotes`) in the Nextcloud App Store and install the latest officially published release.
-3. Install and enable **Hacesoft Shared App Core** (`hc_shared_app_core`) version **0.18.8 or newer** first, then install/enable Sticky Notes.
-4. For updates, use the normal **Apps** update mechanism. Back up the database and application data before upgrading.
+Screenshots are hosted separately on GitHub; **they are not bundled with the application or Publisher source ZIP**.
 
-Requirements: **Nextcloud 35**, **PHP 8.3+**, enabled [Hacesoft Core](https://github.com/hacesoft/core) 0.18.8+. This is a separate required application and is not bundled with Sticky Notes. The newest source version may not yet be published in the App Store; a GitHub source ZIP is **not** a signed App Store package.
+![Sticky Notes overview](https://raw.githubusercontent.com/hacesoft/nextcloud-stickynotes/main/screenshot/01.png)
 
-[Detailed installation instructions](docs/en/INSTALL.md) · [Nextcloud App Store](https://apps.nextcloud.com/)
+![Mobile workspace](https://raw.githubusercontent.com/hacesoft/nextcloud-stickynotes/main/screenshot/02.png)
 
-## For developers and custom Docker deployments
+![Note and task editor](https://raw.githubusercontent.com/hacesoft/nextcloud-stickynotes/main/screenshot/03.png)
 
-This repository contains complete *application* source code. `install.sh` is a **developer/maintainer deployment tool for a specific Docker-based Nextcloud layout** (including Synology NAS setups), **not the recommended end-user installation method**. It requires `sudo`, a working Docker CLI and access to the Nextcloud containers. It is not a generic Nextcloud installer:
+## Getting started
 
-```sh
-sudo sh install.sh
-```
+Install the **official signed release** from [Nextcloud App Store](https://apps.nextcloud.com/apps/hc_stickynotes) using **Nextcloud → Apps**. Requires **Nextcloud 35**, **PHP 8.3+**, and the separately installed **[Hacesoft Shared App Core](https://github.com/hacesoft/core) 0.18.8+**.
 
-Do not execute it on a production Nextcloud instance simply because it is included on GitHub. Review the script, deployment requirements and backups first. Likewise, `sudo sh uninstall.sh` is for maintainers of that Docker deployment, not the normal Apps interface.
-
-`sh build-release.sh` creates one public `hc_stickynotes-2.0.15-full-source.zip` **input ZIP for Hacesoft Publisher**, plus the two **unsigned internal build artifacts** `hc_stickynotes-2.0.15.zip` and `hc_stickynotes-2.0.15.tar.gz` required by Publisher 0.3.34. Only the `-full-source.zip` is submitted to Publisher. Publisher verifies the runtime and handles signing and publication; none of these build artifacts is a signed App Store package. Official releases undergo Hacesoft Publisher CP21 / HDS checks and app-signing separately, using the maintainer's private key (never distributed in this repository).
-
-[Developer guide](docs/en/DEVELOPMENT.md) · [Update guide](docs/en/UPDATE.md)
+The repository contains source code. Its `sudo sh install.sh` is intended **only for developers and maintainers of a compatible Docker deployment**, not for ordinary installation. See the [installation guide](docs/en/INSTALL.md).
 
 ## Documentation
 
-[Documentation index](docs/en/README.md) · [User guide](docs/en/USER_GUIDE.md) · [Categories](docs/en/CATEGORIES.md) · [Sharing](docs/en/SHARING.md) · [Editor](docs/en/EDITOR.md) · [Dashboard](docs/en/DASHBOARD.md) · [Settings](docs/en/SETTINGS.md) · [Notifications](docs/en/NOTIFICATIONS.md) · [Mobile layout](docs/en/MOBILE_LAYOUT.md)
+- [Getting started and working with notes](docs/en/USER_GUIDE.md) · [Editor](docs/en/EDITOR.md)
+- [Categories and appearance](docs/en/CATEGORIES.md) · [Sharing and assignments](docs/en/SHARING.md)
+- [Dashboard widget](docs/en/DASHBOARD.md) · [Settings](docs/en/SETTINGS.md)
+- [Notifications and reminders](docs/en/NOTIFICATIONS.md) · [Mobile layout](docs/en/MOBILE_LAYOUT.md)
+- [Installation](docs/en/INSTALL.md) · [Updating](docs/en/UPDATE.md)
+- [All documentation](docs/en/README.md) · [Developer documentation](docs/en/DEVELOPMENT.md)
 
-## Source and release files
+## Project
 
-- `src/` — full application source (PHP, JavaScript, CSS, translations, templates, metadata).
-- `docs/` — public Czech/English documentation; screenshots are kept separately in the GitHub-root `screenshot/` directory.
-- `install.sh`, `uninstall.sh`, `scripts/` — developer deployment and recovery helpers.
-- `build-release.sh` — prepares one public `-full-source.zip` for Publisher plus unsigned runtime ZIP/TAR.GZ intermediates in `release/` (not for public installation).
-
-The GitHub source archive does not include private HDS/CP21 audit records, internal tests, test-run evidence, private keys, personal data or runtime backups. It is **not** a substitute for the official signed App Store package.
-
-[Changelog](CHANGELOG.md) · [License: AGPL-3.0-or-later](LICENSE).
-
-## Localization
-
-The UI ships with 11 language catalogs: `cs`, `en`, `de`, `es`, `fr`, `it`, `nl`, `pl`, `pt`, `sk`, `uk`. English is the fallback language. User/developer documentation is provided in Czech and English.
+[Nextcloud App Store](https://apps.nextcloud.com/apps/hc_stickynotes) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/hacesoft/StickyNotes/issues) · [License (AGPL-3.0-or-later)](LICENSE)

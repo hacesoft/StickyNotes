@@ -4,7 +4,7 @@
 
 [English](USER_GUIDE.md) | [Česky](../cz/USER_GUIDE_CZ.md) | [← Documentation](../en/README.md)
 
-<img width="1134" height="617" alt="image" src="https://github.com/user-attachments/assets/c9e34307-17b8-4a27-97c3-cbb349a57cfe" />
+![Sticky Notes – screenshot](https://raw.githubusercontent.com/hacesoft/nextcloud-stickynotes/main/screenshot/01.png)
 
 ## What is Sticky Notes?
 

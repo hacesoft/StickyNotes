@@ -4,7 +4,7 @@
 
 [Česky](NOTIFICATIONS_CZ.md) | [English](../en/NOTIFICATIONS.md) | [← Dokumentace](../cz/README_CZ.md)
 
-## Verze 2.0.9
+## Způsoby oznámení
 
 Sticky Notes 2.0.9 používá dva nezávislé notifikační kanály: interní notifikace Nextcloudu a volitelně ntfy. Nastavení je **pro každého uživatele samostatné**.
 

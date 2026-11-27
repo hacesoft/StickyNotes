@@ -1,53 +1,44 @@
-[🇨🇿 **Česky**](README_CZ.md) | [🇬🇧 English](README.md)
+# Hacesoft Sticky Notes – Žluté lístečky pro Nextcloud
 
-# Žluté lístečky 2.0.15
+**Česky** · [English](README.md)
 
-Aplikace Sticky Notes pro Nextcloud: barevné osobní a sdílené poznámky, úkoly s termíny, kategorie, widget Dashboardu a volitelná oznámení. Lístečky lze sdílet s uživateli nebo skupinami s právem prohlížení či úprav.
+**Žluté lístečky (Sticky Notes)** umožňují vytvářet barevné poznámky a jednoduché úkoly přímo v Nextcloudu. Poznámky můžete třídit do kategorií, sdílet s uživateli nebo skupinami, přiřazovat jako úkoly a zobrazovat na nástěnce Nextcloudu.
 
-![Přehled Žlutých lístečků](screenshot/01.png)
+## Co aplikace umí
 
-## Instalace — Nextcloud App Store (doporučeno)
+- **Poznámky a úkoly:** editor formátovaného textu, priority, termíny, připnutí a dokončování úkolů.
+- **Kategorie a vzhled:** vlastní a systémové kategorie, barvy a vzhled lístečků.
+- **Sdílení a přiřazování:** přístup uživatelů a skupin Nextcloudu, dostupná práva pro čtení a úpravy.
+- **Připomínky:** nastavitelná oznámení Nextcloudu a volitelné zprávy přes ntfy.
+- **Nástěnka:** vybrané lístečky přímo na Nextcloud Dashboardu.
+- **Pohodlné ovládání:** hledání, filtry, řazení, vlastní pořadí a responzivní rozhraní.
+- **Jazyky:** 11 jazyků rozhraní, náhradním jazykem je angličtina.
 
-**Pro běžné uživatele a správce je určen oficiálně podepsaný balíček instalovaný přes Nextcloud. Neinstalujte aplikaci běžně spouštěním skriptu ze zdrojového ZIPu na GitHubu.**
+## Snímky obrazovky
 
-1. Přihlaste se do Nextcloudu jako správce a otevřete **Aplikace (Apps)**.
-2. V Nextcloud App Store vyhledejte **Sticky Notes / Žluté lístečky** (`hc_stickynotes`) a nainstalujte poslední oficiálně vydanou verzi.
-3. Nejprve nainstalujte a zapněte **Hacesoft Shared App Core** (`hc_shared_app_core`) **0.18.8 nebo novější**, poté nainstalujte a zapněte Lístečky.
-4. Aktualizace provádějte standardně přes správu **Aplikace**. Před aktualizací zálohujte databázi i data Nextcloudu.
+Snímky obrazovky jsou dostupné samostatně na GitHubu; **nejsou přibalené k aplikaci ani ke zdrojovému ZIPu pro Publisher**.
 
-Požadavky: **Nextcloud 35**, **PHP 8.3+**, zapnuté [Hacesoft Core](https://github.com/hacesoft/core) 0.18.8+. Core je samostatná povinná aplikace a není přibalena k Lístečkům. Nejnovější zdrojová verze nemusí být v App Storu dosud zveřejněna; samotný zdrojový ZIP z GitHubu **není podepsaný balíček pro App Store**.
+![Přehled Žlutých lístečků](https://raw.githubusercontent.com/hacesoft/nextcloud-stickynotes/main/screenshot/01.png)
 
-[Podrobný návod k instalaci](docs/cz/INSTALL_CZ.md) · [Nextcloud App Store](https://apps.nextcloud.com/)
+![Mobilní rozhraní](https://raw.githubusercontent.com/hacesoft/nextcloud-stickynotes/main/screenshot/02.png)
 
-## Pro vývojáře a vlastní Docker nasazení
+![Editor lístečku a úkolu](https://raw.githubusercontent.com/hacesoft/nextcloud-stickynotes/main/screenshot/03.png)
 
-Tento repozitář obsahuje úplné *zdrojové kódy aplikace*. `install.sh` je **vývojářský/správcovský instalační nástroj pro konkrétní Dockerové nasazení Nextcloudu** (například Synology NAS), **nikoli doporučený způsob běžné instalace**. Vyžaduje `sudo`, funkční Docker a přístup ke kontejnerům. Není univerzálním instalátorem Nextcloudu:
+## Jak začít
 
-```sh
-sudo sh install.sh
-```
+Oficiální podepsané vydání instalujte prostřednictvím [katalogu aplikací Nextcloud](https://apps.nextcloud.com/apps/hc_stickynotes) ve správě **Nextcloud → Aplikace**. Požadavky: **Nextcloud 35**, **PHP 8.3+** a samostatně nainstalovaný **[Hacesoft Shared App Core](https://github.com/hacesoft/core) 0.18.8+**.
 
-Nespouštějte jej na produkčním serveru jen proto, že je na GitHubu. Nejprve prostudujte skript, způsob nasazení a zálohování. Také `sudo sh uninstall.sh` slouží správcům tohoto Dockerového nasazení, nikoli k běžnému odebrání aplikace přes rozhraní Nextcloudu.
+Na GitHubu jsou zdrojové kódy. Skript `sudo sh install.sh` slouží **výhradně vývojářům a správcům odpovídajícího Docker nasazení**, nikoli běžným uživatelům. Viz [návod k instalaci](docs/cz/INSTALL_CZ.md).
 
-`sh build-release.sh` připraví **jediný veřejný vstupní ZIP** `hc_stickynotes-2.0.15-full-source.zip` pro Hacesoft Publisher a dále dva **interní nepodepsané sestavovací výstupy** `hc_stickynotes-2.0.15.zip` a `hc_stickynotes-2.0.15.tar.gz`, které vyžaduje Publisher 0.3.34. Publisheru se předává pouze `-full-source.zip`. Runtime kontroluje, podepisuje a publikuje Publisher; sestavení **není podpis ani publikace**. Oficiální vydání následně prochází kontrolami Hacesoft Publisher CP21 / HDS a podpisem soukromým klíčem správce, který se nikdy nezveřejňuje.
+## Podrobná dokumentace
 
-[Vývojářská dokumentace](docs/cz/DEVELOPMENT_CZ.md) · [Aktualizace](docs/cz/UPDATE_CZ.md)
+- [Základy práce s lístečky](docs/cz/USER_GUIDE_CZ.md) · [Editor](docs/cz/EDITOR_CZ.md)
+- [Kategorie a vzhled](docs/cz/CATEGORIES_CZ.md) · [Sdílení a přiřazování](docs/cz/SHARING_CZ.md)
+- [Widget nástěnky](docs/cz/DASHBOARD_CZ.md) · [Nastavení](docs/cz/SETTINGS_CZ.md)
+- [Oznámení a připomínky](docs/cz/NOTIFICATIONS_CZ.md) · [Mobilní rozhraní](docs/cz/MOBILNI_LAYOUT.md)
+- [Instalace](docs/cz/INSTALL_CZ.md) · [Aktualizace](docs/cz/UPDATE_CZ.md)
+- [Veškerá dokumentace](docs/cz/README_CZ.md) · [Dokumentace pro vývojáře](docs/cz/DEVELOPMENT_CZ.md)
 
-## Dokumentace
+## Projekt
 
-[Přehled dokumentace](docs/cz/README_CZ.md) · [Uživatelská příručka](docs/cz/USER_GUIDE_CZ.md) · [Kategorie](docs/cz/CATEGORIES_CZ.md) · [Sdílení](docs/cz/SHARING_CZ.md) · [Editor](docs/cz/EDITOR_CZ.md) · [Dashboard](docs/cz/DASHBOARD_CZ.md) · [Nastavení](docs/cz/SETTINGS_CZ.md) · [Oznámení](docs/cz/NOTIFICATIONS_CZ.md) · [Mobilní rozložení](docs/cz/MOBILNI_LAYOUT.md)
-
-## Co obsahuje zdrojový balíček
-
-- `src/` — úplné zdroje aplikace (PHP, JavaScript, CSS, překlady, šablony a metadata).
-- `docs/` — veřejné návody CZ/EN; screenshoty jsou samostatně v kořenovém adresáři GitHubu `screenshot/`.
-- `install.sh`, `uninstall.sh`, `scripts/` — pomocníky pro vývojářské nasazení a obnovu.
-- `build-release.sh` — vytvoří jeden veřejný zdrojový ZIP pro Publisher a interní nepodepsané runtime ZIP/TAR.GZ do `release/`.
-
-Veřejný GitHub ZIP neobsahuje interní podklady HDS/CP21, vývojové testy ani jejich evidenci, soukromé klíče, osobní data nebo provozní zálohy. **Nenahrazuje oficiálně podepsaný balíček z App Store.**
-
-[Přehled změn](CHANGELOG.cs.md) · [Licence: AGPL-3.0-or-later](LICENSE).
-
-## Jazyky
-
-Rozhraní obsahuje 11 jazyků: `cs`, `en`, `de`, `es`, `fr`, `it`, `nl`, `pl`, `pt`, `sk`, `uk`; náhradním jazykem je angličtina. Uživatelská a vývojářská dokumentace je v češtině a angličtině.
+[Nextcloud App Store](https://apps.nextcloud.com/apps/hc_stickynotes) · [Historie změn](CHANGELOG.cs.md) · [Nahlásit chybu](https://github.com/hacesoft/StickyNotes/issues) · [Licence (AGPL-3.0-or-later)](LICENSE)
