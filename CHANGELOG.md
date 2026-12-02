@@ -1,5 +1,127 @@
 # Changelog
 
+## 2.0.30 — 2026-12-02
+
+- Fixed the developer installer rejecting overlaid development checkouts containing historical CSS/JS filenames during step 05/19. A two-pass safety check now archives only recognized obsolete versioned frontend assets into `.hc-asset-archives/` outside `src/` before deployment, without deleting their contents.
+- Applied the same safeguard to `build-release.sh`, while preserving strict validation of source assets, isolated staging, and runtime/source ZIP and TAR.GZ outputs. Unknown assets and symlinks remain blocking.
+- Updated `.gitignore`, developer documentation, and `--prune` to archive safely. All four active asset files are versioned 2.0.30. Database, user notes, shares and Shared App Core behavior are unchanged.
+
+## 2.0.29 — 2026-12-02
+
+- Added mandatory release checks for versioned CSS/JS: only one current stylesheet and three current scripts are permitted in source, staged GitHub package, runtime ZIP and TAR.GZ. Developer installation also verifies the deployed tree and rejects stale assets; no user data is affected.
+- Added a narrowly scoped cleanup utility for obsolete versioned CSS/JS in Git checkouts, plus bilingual instructions to stage deletion of tracked old versions (`git add -A`) instead of accumulating files on GitHub.
+
+- Reworked the four native Nextcloud database table definitions into explicit, literal `hasTable()` / `getTable()` / `createTable()` operations and literal column/index declarations, following the proven FamilyTree migration pattern. Publisher CP21 can now statically identify all schema operations without guessing dynamic table names.
+- Kept exactly the same four table names, 32 columns, 7 indexes, types, defaults and non-destructive safety guards as 2.0.28. Existing notes, categories, shares and migration history are not deleted or reset. Repair-step and developer installer behavior remain unchanged.
+- Updated app version and versioned frontend file names to 2.0.29; no functional UI changes.
+
+## 2.0.28 — 2026-12-02
+
+- Fixed the developer `install.sh` failure on Nextcloud 35.0.3 where `occ migrations:migrate` is not available. Native migrations and repair steps run through Nextcloud `app:enable` and, only if necessary, the public app-specific upgrade API.
+- Added independent **read-only** post-install verification of the four application tables, required columns, primary keys and indexes. Existing user rows, shares, categories, and the 2.0.27 migration history are unchanged.
+- Preserved safe code rollback on deployment failures; clarified that native additive database migrations may persist after code rollback. Updated bilingual installation and recovery documentation.
+
+## 2.0.27
+
+- Fixed first-time Nextcloud App Store/OCC database installation by adding native, non-destructive schema migration for all four tables.
+- Added install/post-migration schema verification and safe additive recovery for columns/indexes.
+- Developer installer now uses native OCC migration history. No existing note, share or category data is deleted.
+- CP21 Publisher 0.3.41 schema audit support, with failure on incomplete previously used databases.
+
+## 2.0.26 — 2026-12-02
+
+- Removed the redundant “Double-click title to reset position” subtitle from the Application settings dialog header, without changing its existing positioning behavior.
+- Removed unused subtitle CSS and the obsolete translation key from all 11 language catalogs. No changes to notes, database, sharing, notifications or Core.
+- Bumped the application and versioned frontend assets to 2.0.26.
+
+## 2.0.25 — 2026-12-02
+
+- Completed translation of the settings-dialog double-click hint in all 11 supported languages. Removed obsolete GitHub update-check and version-comparison labels from translation catalogs.
+- Localized visible frontend startup errors and known API validation/permission errors; stable server diagnostic identifiers and HTTP status codes remain unchanged. Unexpected server errors now show a localized fallback, with diagnostic details retained in the browser console.
+- Updated desktop sidebar documentation to the collapsible, per-user state. Clarified superseded historical global About references without rewriting the release history.
+- Version-only build metadata and frontend asset references updated. No changes to note storage, permissions, notifications, database schema, editor or Core behavior.
+
+## 2.0.24 — 2026-12-02
+
+- Added the administrator-only penultimate **Access and visibility** Settings tab for Widget, Layout, Notifications (with independent Nextcloud and ntfy switches) and app-specific Shared App Core About (Core 0.20.9+).
+- Settings-tab visibility is enforced by the server, stored in the application configuration. A widget tab revealed to regular users stays read-only.
+- The About checkbox saves `hc_stickynotes/core_about_visibility` using the Sticky Notes admin-only endpoint; Core 0.20.9 refreshes this app policy without changing other apps or technical permissions.
+- Hidden tabs do not erase saved preferences, tokens, notes or notification delivery; no schema, editor or data migration.
+
+## 2.0.23 — 2026-12-01
+
+- On desktop, note totals (Total / Active / Completed) now appear to the right of the application title on the same row; the installed version remains below the title. Narrow and touch layouts are unchanged. Existing counts and calculation logic are preserved.
+
+
+## 2.0.22 — 2026-12-01
+
+- Removed the redundant standalone About entry from the sidebar; the single entry is now **Application settings → About**, with full/restricted content rendered by HC Shared App Core.
+- Fixed oversized HC Shared App Core logo in About: removed broad `height:auto` rules that affected shared-component graphics; About image dimensions are additionally bounded locally.
+- No changes to note data, database schema, ntfy or sharing. About is now controlled per app from 2.0.24 onward; see the current settings documentation.
+
+
+## 2.0.21 — 2026-12-01
+
+- Unified About with the FamilyTree settings-tab pattern; the full and restricted views are both rendered by Shared App Core (including publisher and testing credits).
+- Added the desktop sliding sidebar ear; its expanded/collapsed state is saved per Nextcloud user without changing other preferences.
+- Replaced the nested New sticky note toolbar action with a responsive full-width button to prevent clipped text.
+- Kept mobile/touch drawer, note data, access rights, ntfy and Dashboard settings unchanged.
+
+## 2.0.20 — 2026-12-01
+
+- Fixed restricted About behavior under Core administrator-only policy: regular users retain the About entry and see a limited locked card without administrator information; the full common Core About remains available only to authorized users.
+- Added localized access/locked notices to all 11 languages. No changes to note data, sharing, notifications, or database schema.
+
+
+## 2.0.19 — 2026-12-01
+
+- Moved the existing status/ownership buttons (All, My notes, Assigned to me, Shared and Done) into a separate collapsible **Filters** tree next to the **Categories** tree. Search, sorting and personal page-size selection remain in that group. Filtering rules and note visibility are unchanged.
+- Fixed New sticky note toolbar sizing inside the desktop sidebar and mobile drawer; removed the unnecessary horizontal scrollbar without changing the Core toolbar action.
+- Historical layout (2.0.19): desktop sidebar was initially always visible/vertically scrollable; since 2.0.21 it is collapsible per user. Touch phones/tablets use a slide-out drawer. Added documentation and updated versioned assets to 2.0.19. No database or note-data changes.
+
+## 2.0.18 — 2026-12-01
+
+- Advanced the release version to 2.0.18 for installation and update through the Nextcloud App Store / OCC. Synchronized `info.xml`, versioned JS/CSS files, template and controller asset references, build verification, and current documentation.
+- Includes the FamilyTree-style app header (icon, name, installed version), sidebar New note action and collapsible category tree prepared in the previous 2.0.17 candidate. No database or note-data migration; no other functional changes in this version bump.
+
+## 2.0.17 — 2026-11-30
+
+- Unified the header with FamilyTree: the approved application icon, name and a small installed-version label. Moved New sticky note to the top of the left sidebar (the same drawer on touch devices) and grouped categories into a collapsible tree section. Note data, filters, pagination and permissions are unchanged.
+
+- Dashboard widget columns and rows are now **global administrator-only configuration** with a server-side admin check (unauthorized writes return HTTP 403) and a separate endpoint from per-user preferences. Previous per-user widget keys are preserved but no longer used.
+- Updated both READMEs and EN/CZ guides with an ownership/storage matrix for each setting; localized new UI strings into all 11 supported languages.
+
+- Desktop sidebar remains visible and independently scrollable; only touch phones/tablets use the sliding drawer. Long category and menu labels are truncated visually with a tooltip.
+- The default filter includes all active accessible notes while respecting each account’s pagination (24 notes per page for new accounts). The optional “No pagination” mode is separate; all previously saved choices, including unlimited, remain unchanged.
+- Per-user display settings for assignees, categories and due dates; hiding metadata never changes assignments, sharing, deadlines or notifications.
+- Updated all 11 language catalogs; Core, the HTML editor and note storage are unchanged.
+
+- Fixed note action buttons overlapping assignee/group and due-date badges (GitHub issue #3). Actions now use a separate footer row and metadata wraps to the note width; no note data or permission changes.
+
+- Integrated Core 0.19.1 About using the supplied bindVisibility/getPolicy/mount/dialogs.open contract, with Core-managed visibility.
+- Refined FamilyTree-like responsive layout: a compact desktop sidebar and an overlay drawer on phones/tablets.
+- Expanded editor capability inventory for a separate future Core implementation; no content migration in 2.0.17.
+
+- Moved note filters, categories and sorting into a compact left navigation panel on desktop, with the existing mobile overlay preserved (GitHub issue #2).
+- Moved style and application settings actions to the bottom of the navigation panel; kept New note prominent in the header.
+- Removed the redundant GitHub update-check button; About continues to mount through Shared App Core and supplies publisher, website and tester credit metadata.
+- Kept ntfy and all other application preferences per-user, without modifying saved tokens, note content, shares, database tables or permissions.
+- Historical note (2.0.17): Core About administration was not yet integrated. It was later replaced with the per-app policy in 2.0.24 (Core 0.20.9+). The common editor conversion is still not part of this version.
+
+- Folded ntfy server details behind a disclosure in the per-user Notifications tab; the channel toggle and saved configuration are unchanged.
+
+## 2.0.16 — 2026-11-27
+
+- Validated share recipients against existing Nextcloud users and groups; invalid permissions and assignees are rejected with HTTP 400 without storing a share.
+- Share recipient lists are now only returned to the note owner; other readers retain their appropriate note access.
+- Prevented empty or wildcard-only directory enumeration through the user/group search endpoint; two meaningful search characters are required and results are capped.
+- Hardened ntfy target URL and topic validation, required HTTPS when using an authorization token (including existing saved tokens), disabled HTTP redirects and verified 2xx HTTP responses. Plain HTTP without a token is still allowed but exposes notification contents in transit.
+- Added 256 KiB input limits for plain note content and rich-text editor HTML, plus layout and token validation limits.
+- Deleting a note now cleans up its owner-scoped rich-text formatting, while note and share deletion are transactional.
+- Preserved assignments during partial note updates and correctly handled due-date changes/removal.
+- Preserved all 11 localized metadata entries, approved SVG icon and externally hosted screenshots. No schema migration or existing-note content changes.
+- Ran local PHP/JS checks, Publisher-style packaging and isolated authorization smoke tests. Full Nextcloud 35 integration is required before publication.
+
 ## 2.0.15 — 2026-11-27
 
 - Fixed the fatal error when opening Sticky Notes on Nextcloud 35: `PageController` now injects the supported `OCP\App\IAppManager` interface instead of the removed/nonexistent `OCP\IAppManager`.

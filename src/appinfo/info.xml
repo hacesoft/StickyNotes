@@ -39,7 +39,7 @@ Install or update the officially signed release through Nextcloud Apps. The GitH
 
 ## Requirements
 - Nextcloud 35 and PHP 8.3 or newer.
-- Enabled [HC Shared App Core](https://github.com/hacesoft/core) version 0.18.8 or newer.
+- Enabled [HC Shared App Core](https://github.com/hacesoft/core) version 0.20.9 or newer.
 
 Notes still store rich-text content as HTML; they have **not** been migrated to Core's Markdown editor.]]></description>
     <description lang="cs"><![CDATA[# Žluté lístečky
@@ -58,7 +58,7 @@ Instalujte a aktualizujte oficiálně podepsanou verzi prostřednictvím nabídk
 
 ## Požadavky
 - Nextcloud 35 a PHP 8.3 nebo novější.
-- Zapnutý [HC Shared App Core](https://github.com/hacesoft/core) verze 0.18.8 nebo novější.
+- Zapnutý [HC Shared App Core](https://github.com/hacesoft/core) verze 0.20.9 nebo novější.
 
 Poznámky stále ukládají formátovaný obsah jako HTML; **neproběhla** migrace na Markdown editor Core.]]></description>
     <description lang="de"><![CDATA[# Haftnotizen
@@ -77,7 +77,7 @@ Installieren und aktualisieren Sie die offiziell signierte Version über Nextclo
 
 ## Voraussetzungen
 - Nextcloud 35 und PHP 8.3 oder neuer.
-- Aktivierte App [HC Shared App Core](https://github.com/hacesoft/core) ab Version 0.18.8.
+- Aktivierte App [HC Shared App Core](https://github.com/hacesoft/core) ab Version 0.20.9.
 
 Formatierte Notizen werden weiterhin als HTML gespeichert; eine Migration zum Markdown-Editor von Core hat nicht stattgefunden.]]></description>
     <description lang="es"><![CDATA[# Notas adhesivas
@@ -96,7 +96,7 @@ Instala y actualiza la versión oficial firmada desde las aplicaciones de Nextcl
 
 ## Requisitos
 - Nextcloud 35 y PHP 8.3 o posterior.
-- [HC Shared App Core](https://github.com/hacesoft/core) 0.18.8 o posterior, instalado y habilitado.
+- [HC Shared App Core](https://github.com/hacesoft/core) 0.20.9 o posterior, instalado y habilitado.
 
 Las notas siguen guardando el contenido enriquecido como HTML; no se han migrado al editor Markdown de Core.]]></description>
     <description lang="fr"><![CDATA[# Notes adhésives
@@ -115,7 +115,7 @@ Installez et mettez à jour la version officielle signée depuis les application
 
 ## Prérequis
 - Nextcloud 35 et PHP 8.3 ou version ultérieure.
-- [HC Shared App Core](https://github.com/hacesoft/core) version 0.18.8 ou ultérieure, installé et activé.
+- [HC Shared App Core](https://github.com/hacesoft/core) version 0.20.9 ou ultérieure, installé et activé.
 
 Les notes conservent leur contenu enrichi en HTML ; aucune migration vers l’éditeur Markdown de Core n’a été effectuée.]]></description>
     <description lang="it"><![CDATA[# Note adesive
@@ -134,7 +134,7 @@ Installa e aggiorna la versione ufficiale firmata tramite le app di Nextcloud. I
 
 ## Requisiti
 - Nextcloud 35 e PHP 8.3 o successivo.
-- [HC Shared App Core](https://github.com/hacesoft/core) versione 0.18.8 o successiva, installato e attivo.
+- [HC Shared App Core](https://github.com/hacesoft/core) versione 0.20.9 o successiva, installato e attivo.
 
 Le note continuano a memorizzare il contenuto formattato in HTML; non è stata effettuata la migrazione all’editor Markdown di Core.]]></description>
     <description lang="nl"><![CDATA[# Plaknotities
@@ -153,7 +153,7 @@ Installeer en werk de officieel ondertekende versie bij via Nextcloud Apps. De G
 
 ## Vereisten
 - Nextcloud 35 en PHP 8.3 of nieuwer.
-- [HC Shared App Core](https://github.com/hacesoft/core) versie 0.18.8 of nieuwer, geïnstalleerd en ingeschakeld.
+- [HC Shared App Core](https://github.com/hacesoft/core) versie 0.20.9 of nieuwer, geïnstalleerd en ingeschakeld.
 
 Opgemaakte notities worden nog steeds als HTML opgeslagen; ze zijn niet gemigreerd naar de Markdown-editor van Core.]]></description>
     <description lang="pl"><![CDATA[# Karteczki samoprzylepne
@@ -172,7 +172,7 @@ Instaluj i aktualizuj oficjalne podpisane wydanie z poziomu aplikacji Nextcloud.
 
 ## Wymagania
 - Nextcloud 35 i PHP 8.3 lub nowszy.
-- Zainstalowany i włączony [HC Shared App Core](https://github.com/hacesoft/core) w wersji co najmniej 0.18.8.
+- Zainstalowany i włączony [HC Shared App Core](https://github.com/hacesoft/core) w wersji co najmniej 0.20.9.
 
 Sformatowane notatki są nadal zapisywane jako HTML; nie zostały przeniesione do edytora Markdown w Core.]]></description>
     <description lang="pt"><![CDATA[# Notas adesivas
@@ -191,7 +191,7 @@ Instale e atualize a versão oficial assinada através das aplicações do Nextc
 
 ## Requisitos
 - Nextcloud 35 e PHP 8.3 ou superior.
-- [HC Shared App Core](https://github.com/hacesoft/core) 0.18.8 ou superior, instalado e ativado.
+- [HC Shared App Core](https://github.com/hacesoft/core) 0.20.9 ou superior, instalado e ativado.
 
 As notas continuam a guardar conteúdo formatado em HTML; ainda não foram migradas para o editor Markdown do Core.]]></description>
     <description lang="sk"><![CDATA[# Lepiace poznámky
@@ -210,7 +210,7 @@ Inštalujte a aktualizujte oficiálne podpísané vydanie cez Aplikácie v Nextc
 
 ## Požiadavky
 - Nextcloud 35 a PHP 8.3 alebo novší.
-- Nainštalovaný a zapnutý [HC Shared App Core](https://github.com/hacesoft/core) vo verzii 0.18.8 alebo novšej.
+- Nainštalovaný a zapnutý [HC Shared App Core](https://github.com/hacesoft/core) vo verzii 0.20.9 alebo novšej.
 
 Formátované poznámky sa naďalej ukladajú ako HTML; migrácia na editor Markdown v Core sa neuskutočnila.]]></description>
     <description lang="uk"><![CDATA[# Нотатки-наліпки
@@ -229,10 +229,10 @@ Formátované poznámky sa naďalej ukladajú ako HTML; migrácia na editor Mark
 
 ## Вимоги
 - Nextcloud 35 і PHP 8.3 або новіша версія.
-- Встановлений та увімкнений [HC Shared App Core](https://github.com/hacesoft/core) версії 0.18.8 або новішої.
+- Встановлений та увімкнений [HC Shared App Core](https://github.com/hacesoft/core) версії 0.20.9 або новішої.
 
 Форматовані нотатки й надалі зберігаються як HTML; переходу на редактор Markdown у Core не було.]]></description>
-    <version>2.0.15</version>
+    <version>2.0.30</version>
     <licence>AGPL-3.0-or-later</licence>
     <author homepage="https://github.com/hacesoft">hacesoft</author>
     <namespace>HcStickyNotes</namespace>
@@ -247,6 +247,14 @@ Formátované poznámky sa naďalej ukladajú ako HTML; migrácia na editor Mark
         <nextcloud min-version="35" max-version="35"/>
         <php min-version="8.3"/>
     </dependencies>
+    <repair-steps>
+        <install>
+            <step>OCA\HcStickyNotes\Migration\VerifySchema</step>
+        </install>
+        <post-migration>
+            <step>OCA\HcStickyNotes\Migration\VerifySchema</step>
+        </post-migration>
+    </repair-steps>
     <background-jobs>
         <job>OCA\HcStickyNotes\BackgroundJob\DueReminderJob</job>
     </background-jobs>

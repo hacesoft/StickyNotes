@@ -12,7 +12,7 @@ Sticky Notes is a Nextcloud application for quick notes and lightweight personal
 
 ## Main screen
 
-The top area contains note statistics and controls for filtering, sorting, pagination, and search. Sticky notes are displayed on the application's workspace.
+The left panel contains filters, categories and tools; notes appear on the main board. The default **All** filter includes all active accessible notes while respecting each account’s pagination (24 per page for new users). Every user can independently hide assignments, categories and deadlines displayed on their note cards.
 
 Views are available for all notes, the user's own notes, notes assigned to the current user, shared notes, and completed notes.
 
@@ -46,7 +46,7 @@ Notes can be assigned to individual Nextcloud users or groups. See [Sharing, ass
 
 ## Dashboard
 
-Sticky Notes includes a Dashboard widget for seeing important notes without opening the full application. See [Dashboard widget](../en/DASHBOARD.md).
+Sticky Notes includes a Dashboard widget for seeing important notes without opening the full application. **Only a Nextcloud administrator sets the widget grid dimensions**; personal display choices and application pagination remain per-user. See [Dashboard widget](../en/DASHBOARD.md).
 
 ## Desktop, tablet, and mobile
 

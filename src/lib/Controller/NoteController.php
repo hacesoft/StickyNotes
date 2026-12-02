@@ -16,6 +16,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\IUserManager;
@@ -23,6 +24,8 @@ use Psr\Log\LoggerInterface;
 use OCA\HcStickyNotes\Service\NotificationService;
 
 class NoteController extends Controller {
+    // Maximální délka jednoho prostého obsahu v bajtech.
+    private const MAX_CONTENT_BYTES = 262144;
     public function __construct(
         IRequest $request,
         private NoteMapper $noteMapper,
@@ -33,6 +36,7 @@ class NoteController extends Controller {
         private IUserManager $userManager,
         private LoggerInterface $logger,
         private IDBConnection $db,
+        private IConfig $config,
     ) { parent::__construct(Application::APP_ID, $request); }
 
     private function uid(): string { return $this->userSession->getUser()?->getUID() ?? ''; }
@@ -99,7 +103,10 @@ class NoteController extends Controller {
             $row['assignedUids'] = $this->noteAssignments($note);
             $row['assignedToMe'] = in_array($this->uid(), $row['assignedUids'], true)
                 || (bool)array_intersect(array_map(static fn(string $gid): string => 'group:' . $gid, $userGroups), $row['assignedUids']);
-            $row['shares'] = array_values(array_filter($this->shareMapper->findByNote((int)$note->getId()), static fn(Share $share): bool => $share->getPermission() !== 'assign'));
+            // Seznam příjemců sdílení smí získat pouze vlastník, nikoli jiný čtenář.
+            $row['shares'] = $note->getOwnerUid() === $this->uid()
+                ? array_values(array_filter($this->shareMapper->findByNote((int)$note->getId()), static fn(Share $share): bool => $share->getPermission() !== 'assign'))
+                : [];
             $result[] = $row;
         }
         return new DataResponse($result);
@@ -107,6 +114,9 @@ class NoteController extends Controller {
 
     #[NoAdminRequired]
     public function create(string $title = '', string $content = '', string $color = '#4f86f7', ?int $categoryId = null, string $type = 'note', string $priority = 'normal', ?string $assignedUid = null, ?int $dueAt = null, ?array $assignedUids = null): DataResponse {
+        if (strlen($content) > self::MAX_CONTENT_BYTES) {
+            return new DataResponse(['error' => 'Note content is too large'], Http::STATUS_BAD_REQUEST);
+        }
         $now = time();
         $note = new Note();
         $note->setOwnerUid($this->uid());
@@ -116,7 +126,11 @@ class NoteController extends Controller {
         $note->setCategoryId($categoryId ?: null);
         $note->setType($type === 'task' ? 'task' : 'note');
         $note->setPriority(in_array($priority, ['normal','important'], true) ? $priority : 'normal');
-        $targets = $this->normalizeAssignments($assignedUids, $assignedUid);
+        try {
+            $targets = $this->normalizeAssignments($assignedUids, $assignedUid);
+        } catch (\InvalidArgumentException $e) {
+            return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+        }
         $note->setAssignedUid($targets[0] ?? null);
         $note->setDueAt($dueAt);
         $note->setCreatedAt($now);
@@ -139,18 +153,33 @@ class NoteController extends Controller {
         try { $note = $this->noteMapper->findForUser($id, $this->uid(), $this->groups()); } catch (DoesNotExistException) { return new DataResponse(['error'=>'Not found'], Http::STATUS_NOT_FOUND); }
         if (!$this->noteMapper->canEdit($note, $this->uid(), $this->groups())) return new DataResponse(['error'=>'Edit permission required'], Http::STATUS_FORBIDDEN);
         if ($title !== null) $note->setTitle(mb_substr(trim($title), 0, 255));
-        if ($content !== null) $note->setContent($content);
+        if ($content !== null) {
+            if (strlen($content) > self::MAX_CONTENT_BYTES) {
+                return new DataResponse(['error' => 'Note content is too large'], Http::STATUS_BAD_REQUEST);
+            }
+            $note->setContent($content);
+        }
         if ($color !== null && preg_match('/^#[0-9a-fA-F]{6}$/',$color)) $note->setColor(strtolower($color));
         if ($categoryId !== null) $note->setCategoryId($categoryId ?: null);
         if ($type !== null) $note->setType($type === 'task' ? 'task' : 'note');
         if ($priority !== null && in_array($priority, ['normal','important'], true)) $note->setPriority($priority);
         $newAssignments = [];
-        if ($note->getOwnerUid() === $this->uid()) {
+        if ($note->getOwnerUid() === $this->uid()
+            && ($assignedUids !== null || $assignedUid !== null)) {
             $oldAssignments = $this->noteAssignments($note);
-            $targets = $this->normalizeAssignments($assignedUids, $assignedUid);
+            try {
+                $targets = $this->normalizeAssignments($assignedUids, $assignedUid);
+            } catch (\InvalidArgumentException $e) {
+                return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+            }
             $note->setAssignedUid($targets[0] ?? null);
-            $note->setDueAt($dueAt);
             $newAssignments = array_diff($targets, $oldAssignments);
+        }
+        // Nezměněná pole při částečné aktualizaci zůstanou zachována.
+        // Explicitní dueAt=null znamená zrušení termínu.
+        if ($note->getOwnerUid() === $this->uid()
+            && array_key_exists('dueAt', $this->request->getParams())) {
+            $note->setDueAt($dueAt);
         }
         $note->setUpdatedAt(time());
         $this->db->beginTransaction();
@@ -170,8 +199,22 @@ class NoteController extends Controller {
     public function delete(int $id): DataResponse {
         try { $note = $this->noteMapper->findForUser($id, $this->uid(), $this->groups()); } catch (DoesNotExistException) { return new DataResponse(['error'=>'Not found'], Http::STATUS_NOT_FOUND); }
         if ($note->getOwnerUid() !== $this->uid()) return new DataResponse(['error'=>'Only owner can delete'], Http::STATUS_FORBIDDEN);
-        foreach ($this->shareMapper->findByNote($id) as $share) $this->shareMapper->delete($share);
-        $this->noteMapper->delete($note);
+        $this->db->beginTransaction();
+        try {
+            foreach ($this->shareMapper->findByNote($id) as $share) $this->shareMapper->delete($share);
+            $this->noteMapper->delete($note);
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+        // Formátování je uloženo v konfiguraci vlastníka, mimo tabulku poznámek.
+        // Při smazání ho uklidíme, aby nezůstal citlivý osiřelý obsah.
+        try {
+            $this->config->deleteUserValue($this->uid(), Application::APP_ID, 'note_editor_' . $id);
+        } catch (\Throwable $e) {
+            $this->logger->warning('Sticky Notes editor cleanup failed', ['exception' => $e, 'noteId' => $id]);
+        }
         return new DataResponse(['ok'=>true]);
     }
 
@@ -199,6 +242,13 @@ class NoteController extends Controller {
         try { $note = $this->noteMapper->findForUser($id, $this->uid(), $this->groups()); } catch (DoesNotExistException) { return new DataResponse(['error'=>'Not found'], Http::STATUS_NOT_FOUND); }
         if ($note->getOwnerUid() !== $this->uid()) return new DataResponse(['error'=>'Only owner can share'], Http::STATUS_FORBIDDEN);
         if (!in_array($shareType, ['user','group'], true)) return new DataResponse(['error'=>'Invalid share type'], Http::STATUS_BAD_REQUEST);
+        if (!in_array($permission, ['view', 'edit'], true)) return new DataResponse(['error'=>'Invalid share permission'], Http::STATUS_BAD_REQUEST);
+        $shareWith = trim($shareWith);
+        if ($shareWith === '' || strlen($shareWith) > 255
+            || ($shareType === 'user' && !$this->userManager->userExists($shareWith))
+            || ($shareType === 'group' && !$this->groupManager->groupExists($shareWith))) {
+            return new DataResponse(['error' => 'Unknown user or group'], Http::STATUS_BAD_REQUEST);
+        }
         $share = new Share();
         $share->setNoteId($id); $share->setShareType($shareType); $share->setShareWith($shareWith);
         $share->setPermission($permission === 'edit' ? 'edit' : 'view'); $share->setCreatedAt(time());

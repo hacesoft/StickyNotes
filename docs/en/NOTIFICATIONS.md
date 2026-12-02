@@ -29,3 +29,5 @@ Built-in Nextcloud notifications may provide richer context. Each Sticky Notes n
 A Sticky Notes background job checks deadlines about every five minutes. Actual delivery time therefore depends on how frequently Nextcloud executes background jobs. System cron is recommended for reliable reminders.
 
 The same reminder is not repeatedly sent for the same due timestamp. Changing a task's due time can generate a fresh reminder sequence for the new deadline.
+
+**ntfy security:** A server with an authorization token must use HTTPS. HTTP without a token remains available, but notification text is not encrypted in transit. The app does not follow HTTP redirects for ntfy delivery.

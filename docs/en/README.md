@@ -18,7 +18,7 @@ Welcome to the documentation of **Hacesoft Sticky Notes** for Nextcloud. Start w
 - [Developer-only Docker deployment](DEVELOPMENT.md)
 - [Developer-only installation recovery](INSTALLER_RECOVERY.md)
 
-**Requirements:** Nextcloud 35, PHP 8.3+, and enabled [Hacesoft Shared App Core 0.18.8+](https://github.com/hacesoft/core). The signed App Store release is the supported installation path; GitHub source archives and `install.sh` are for developers only.
+**Requirements:** Nextcloud 35, PHP 8.3+, and enabled [Hacesoft Shared App Core 0.20.9+](https://github.com/hacesoft/core). The signed App Store release is the supported installation path; GitHub source archives and `install.sh` are for developers only.
 
 ## Images and releases
 

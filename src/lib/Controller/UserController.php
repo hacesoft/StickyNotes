@@ -24,11 +24,16 @@ class UserController extends Controller {
     #[NoAdminRequired]
     public function search(string $q = ''): DataResponse {
         $q = trim($q);
+        // Zabránění plošnému výpisu účtů a skupin při prázdném hledání.
+        if (mb_strlen(preg_replace('/[%_*?]/', '', $q)) < 2) {
+            return new DataResponse(['users' => [], 'groups' => []]);
+        }
+        $q = mb_substr($q, 0, 64);
 
         $users = [];
         // IUserManager::search() works with an empty pattern and therefore
         // gives us a useful initial list when the picker is opened.
-        foreach ($this->userManager->search($q, 40, 0) as $user) {
+        foreach ($this->userManager->search($q, 20, 0) as $user) {
             $users[] = [
                 'id' => $user->getUID(),
                 'displayName' => $user->getDisplayName(),
@@ -36,7 +41,7 @@ class UserController extends Controller {
         }
 
         $groups = [];
-        foreach ($this->groupManager->search($q, 40) as $group) {
+        foreach ($this->groupManager->search($q, 20) as $group) {
             $groups[] = [
                 'id' => $group->getGID(),
                 'displayName' => $group->getDisplayName(),

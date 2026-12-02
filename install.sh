@@ -3,6 +3,10 @@ set -eu
 
 # Prubezny vystup do terminálu, zatimco podrobnosti jdou do docasneho logu.
 # Pruvodce nevyzaduje bash: instalace funguje pres `sudo sh install.sh`.
+# Hungarian notation for newly added shell locals: s=string, p=path; existing
+# uppercase shell variables are retained for stable deployment compatibility.
+# History: 2.0.30 (2026-12-02) - archive historical local CSS/JS automatically before source checks and staging.
+# History: 2.0.29 (2026-12-02) - source and deployed CSS/JS version consistency.
 HC_STEP_NO=0
 HC_STEP_TOTAL=19
 HC_STEP_ACTIVE=0
@@ -182,6 +186,7 @@ hc_step_begin "Kontrola uplnosti aplikacnich zdroju"
 for item in $RUNTIME_ITEMS; do [ -e "$APP_DIR/$item" ] || die "Required application item is missing in src/: $item"; done
 INFO="$APP_DIR/appinfo/info.xml"
 [ -f "$INFO" ] || die "src/appinfo/info.xml is missing."
+[ -f "$PROJECT_DIR/scripts/archive-versioned-assets.sh" ] || die "Missing frontend asset archiver."
 SOURCE_ID="$(sed -n 's:.*<id>\([^<]*\)</id>.*:\1:p' "$INFO" | head -n 1)"
 SOURCE_VERSION="$(sed -n 's:.*<version>\([^<]*\)</version>.*:\1:p' "$INFO" | head -n 1)"
 [ "$SOURCE_ID" = "$APP_ID" ] || die "Source app id is '$SOURCE_ID', expected '$APP_ID'."
@@ -190,11 +195,30 @@ say "$APP_NAME source id: $SOURCE_ID"
 say "$APP_NAME source version: $SOURCE_VERSION"
 INSTALLED_VERSION="$(docker exec -u www-data "$WEB_CONTAINER" php /var/www/html/occ config:app:get "$APP_ID" installed_version 2>/dev/null || true)"
 say "Install previous version: ${INSTALLED_VERSION:-nová instalace}"
+# A Git checkout updated by overlay/merge may still contain old versions.
+# Before validating, archive ONLY recognized historical assets (never delete them).
+# Unknown JS/CSS files or missing current assets still cause a safe preflight failure.
+# The archive lives outside src/ and is excluded from all release packages.
+sAssetArchiveReport="$(sh "$PROJECT_DIR/scripts/archive-versioned-assets.sh" "$PROJECT_DIR")" || die "Frontend asset archive/preflight failed; source remains safe."
+say "$sAssetArchiveReport"
+# Verify the final current source selection after archive.
+for sExpected in "css/style-$SOURCE_VERSION.css" "js/app-$SOURCE_VERSION.js" "js/dashboard-$SOURCE_VERSION.js" "js/hc-core-guard-$SOURCE_VERSION.js"; do
+    [ -f "$APP_DIR/$sExpected" ] || die "Missing release frontend asset: $sExpected"
+done
+for pAsset in "$APP_DIR/css/"*.css "$APP_DIR/js/"*.js; do
+    [ -f "$pAsset" ] || continue
+    case "$pAsset" in
+        "$APP_DIR/css/style-$SOURCE_VERSION.css"|"$APP_DIR/js/app-$SOURCE_VERSION.js"|"$APP_DIR/js/dashboard-$SOURCE_VERSION.js"|"$APP_DIR/js/hc-core-guard-$SOURCE_VERSION.js") ;;
+        *) die "Unexpected JS/CSS source asset: $pAsset" ;;
+    esac
+done
 hc_step_ok
+# Print an archival summary even though normal stage output is captured in the install log.
+case "$sAssetArchiveReport" in ARCHIVED:*) printf '%s\n' "$sAssetArchiveReport" >&3 ;; esac
 hc_step_begin "Kontrola existujicich databazovych dat"
 # Chybějící tabulku s již uloženými poznámkami nikdy nenahradit potichu prázdnou.
-if ! docker exec -u www-data "$WEB_CONTAINER" php -r 'require "/var/www/html/lib/base.php"; $db=\OC::$server->get(\OCP\IDBConnection::class); $old=$argv[1] !== ""; foreach (["categories","notes","shares","category_shares"] as $suffix) { if (!$db->tableExists("hc_stickynotes_".$suffix) && ($old || $db->tableExists("stickynotes_".$suffix))) exit(1); }' "$INSTALLED_VERSION"; then
-    die "A Sticky Notes hc_ table is missing while previous data may exist. Installer did not copy data or create an empty replacement. Restore the hc_ table from your database backup."
+if ! docker exec -u www-data "$WEB_CONTAINER" php -r 'require "/var/www/html/lib/base.php"; $oDb=\OC::$server->get(\OCP\IDBConnection::class); $oConfig=\OC::$server->get(\OCP\IConfig::class); $iPresent=0; foreach (["categories","notes","shares","category_shares"] as $sSuffix) { if ($oDb->tableExists("hc_stickynotes_".$sSuffix)) ++$iPresent; } if ($iPresent>0 && $iPresent<4) exit(1); if ($iPresent===0) { if ($oConfig->getAppValue("hc_stickynotes","schema_integrity_verified","0")==="1") exit(1); foreach (["categories","notes","shares","category_shares"] as $sSuffix) { if ($oDb->tableExists("stickynotes_".$sSuffix)) exit(1); } }' ; then
+    die "Incomplete or previously verified Sticky Notes database schema: investigate the existing tables and restore lost data before deploying. No table has been replaced."
 fi
 
 hc_step_ok
@@ -244,6 +268,14 @@ hc_step_begin "Priprava izolovane instalacni kopie"
 STAGE="$TMP_LOCAL/$APP_ID"
 mkdir -p "$STAGE"
 for item in $RUNTIME_ITEMS; do cp -R "$APP_DIR/$item" "$STAGE/"; done
+# The isolated staged copy must remain clean even when the checkout had old files.
+for pAsset in "$STAGE/css/"*.css "$STAGE/js/"*.js; do
+    [ -f "$pAsset" ] || continue
+    case "$pAsset" in
+        "$STAGE/css/style-$SOURCE_VERSION.css"|"$STAGE/js/app-$SOURCE_VERSION.js"|"$STAGE/js/dashboard-$SOURCE_VERSION.js"|"$STAGE/js/hc-core-guard-$SOURCE_VERSION.js") ;;
+        *) die "Unsafe old/unexpected CSS/JS in isolated installation stage: $pAsset" ;;
+    esac
+done
 hc_step_ok
 
 hc_step_begin "Syntaxe PHP v nove kopii"
@@ -318,26 +350,89 @@ docker exec "$WEB_CONTAINER" php -r 'if (function_exists("opcache_reset")) { opc
 graceful_web_reload
 
 hc_step_ok
-hc_step_begin "Overeni databazoveho schematu"
-say "Checking application database structure..."
-docker exec -i -u www-data "$WEB_CONTAINER" php -l < "$PROJECT_DIR/scripts/ensure-schema.php" >/dev/null || die "Invalid database check PHP syntax."
-docker exec -i -u www-data "$WEB_CONTAINER" php < "$PROJECT_DIR/scripts/ensure-schema.php" || die "Could not complete the application database structure; original rows have not been deleted."
-hc_step_ok
-hc_step_begin "Zapnuti aplikace v Nextcloudu"
-say "Enabling $APP_ID..."
+# Nextcloud 35 app:enable calls Installer::installApp(), which performs
+# versioned DB migrations AND registered repair steps before enabling the app.
+# Do not call migrations:migrate: some deployed NC35 OCC builds omit it.
+# Migration history is owned exclusively by Nextcloud, not this shell script.
+hc_step_begin "Zapnuti aplikace a nativni DB migrace"
+say "Enabling $APP_ID through native Nextcloud migration lifecycle..."
 occ app:enable "$APP_ID"
-
 hc_step_ok
-hc_step_begin "Overeni instalovane verze"
+hc_step_begin "Overeni instalovane verze a DB schematu"
 say "Checking Sticky Notes app version..."
 CONFIG_VERSION="$(occ config:app:get "$APP_ID" installed_version 2>/dev/null || true)"
 if [ "$CONFIG_VERSION" != "$SOURCE_VERSION" ]; then
     # Cíleně zapsat novou verzi aplikace přes Nextcloud.
-    docker exec -u www-data "$WEB_CONTAINER" php -r 'require "/var/www/html/lib/base.php"; if (!\OC_App::updateApp($argv[1])) { throw new \RuntimeException("Application update failed"); }' "$APP_ID" || die "Targeted Sticky Notes app update failed."
+    say "Installed version has not yet been updated; invoking Nextcloud app-specific upgrade..."
+    docker exec -u www-data "$WEB_CONTAINER" php -r 'require "/var/www/html/lib/base.php"; if (!\OC::$server->get(\OCP\App\IAppManager::class)->upgradeApp($argv[1])) { throw new \RuntimeException("Application upgrade failed"); }' "$APP_ID" || die "Targeted Nextcloud upgrade failed."
 fi
 CONFIG_VERSION="$(occ config:app:get "$APP_ID" installed_version 2>/dev/null || true)"
 [ "$CONFIG_VERSION" = "$SOURCE_VERSION" ] || die "Nextcloud app config version mismatch. Expected: $SOURCE_VERSION, reported: ${CONFIG_VERSION:-missing}"
 
+# Verify the actual schema independently, even if an old verification flag
+# happens to remain from an earlier deployment. This operation is READ-ONLY.
+# No CREATE, ALTER, DROP, TRUNCATE, UPDATE or manual migration commands.
+say "Checking all four Sticky Notes tables, required columns and indexes (read-only)..."
+docker exec -i -u www-data "$WEB_CONTAINER" php <<'PHP_VERIFY_SCHEMA'
+<?php
+/**
+ * Developer installer: read-only database schema verification.
+ * Hungarian notation: $o object, $a array, $s string.
+ * History: 2.0.28 (2026-12-02) - verify NC35 migration result without mutating data.
+ */
+require '/var/www/html/lib/base.php';
+$oDb = \OC::$server->get(\OCP\IDBConnection::class);
+$oConfig = \OC::$server->get(\OCP\IConfig::class);
+$sPrefix = (string) $oConfig->getSystemValue('dbtableprefix', 'oc_');
+if (!preg_match('/^[A-Za-z0-9_]+$/D', $sPrefix)) {
+    fwrite(STDERR, "Invalid database table prefix.\n");
+    exit(1);
+}
+$oSchema = $oDb->createSchema();
+$aRequired = [
+    'hc_stickynotes_notes' => [
+        'columns' => ['id', 'owner_uid', 'title', 'content', 'color', 'category_id', 'type', 'priority', 'assigned_uid', 'due_at', 'completed_at', 'created_at', 'updated_at'],
+        'indexes' => ['hc_stickynotes_owner_idx', 'hc_stickynotes_assigned_idx', 'hc_stickynotes_category_idx'],
+    ],
+    'hc_stickynotes_shares' => [
+        'columns' => ['id', 'note_id', 'share_type', 'share_with', 'permission', 'created_at'],
+        'indexes' => ['hc_stickynotes_share_note_idx', 'hc_stickynotes_share_target_idx'],
+    ],
+    'hc_stickynotes_categories' => [
+        'columns' => ['id', 'owner_uid', 'name', 'color', 'icon', 'is_system', 'created_at', 'updated_at'],
+        'indexes' => ['hc_stickynotes_cat_owner_idx'],
+    ],
+    'hc_stickynotes_category_shares' => [
+        'columns' => ['id', 'category_id', 'share_type', 'share_with', 'created_at'],
+        'indexes' => ['hc_stickynotes_catshare_cat_idx'],
+    ],
+];
+foreach ($aRequired as $sLogical => $aDefinition) {
+    $sPhysical = $sPrefix . $sLogical;
+    if (!$oSchema->hasTable($sPhysical)) {
+        fwrite(STDERR, "Missing table: $sPhysical\n");
+        exit(1);
+    }
+    $oTable = $oSchema->getTable($sPhysical);
+    if (!$oTable->hasPrimaryKey()) {
+        fwrite(STDERR, "Missing primary key: $sPhysical\n");
+        exit(1);
+    }
+    foreach ($aDefinition['columns'] as $sColumn) {
+        if (!$oTable->hasColumn($sColumn)) {
+            fwrite(STDERR, "Missing column: $sPhysical.$sColumn\n");
+            exit(1);
+        }
+    }
+    foreach ($aDefinition['indexes'] as $sIndex) {
+        if (!$oTable->hasIndex($sIndex)) {
+            fwrite(STDERR, "Missing index: $sPhysical.$sIndex\n");
+            exit(1);
+        }
+    }
+}
+echo "PASS: 4 DB tables, columns, primary keys and indexes verified (read-only).\n";
+PHP_VERIFY_SCHEMA
 
 DEPLOYED_VERSION="$(docker exec "$WEB_CONTAINER" sh -c "grep -o '<version>[^<]*</version>' '$TARGET_DIR/appinfo/info.xml' | sed 's#<version>##;s#</version>##'" 2>/dev/null || true)"
 if [ "$DEPLOYED_VERSION" != "$SOURCE_VERSION" ]; then die "Version verification failed. Source: $SOURCE_VERSION, deployed: $DEPLOYED_VERSION"; fi
@@ -353,6 +448,24 @@ fi
 
 hc_step_ok
 hc_step_begin "Zaverecna kontrola a souhrn"
+# Staged replacement must leave only the four current frontend files.
+# Verify on the installed tree, not just in the source ZIP.
+docker exec "$WEB_CONTAINER" sh -c '
+set -eu
+pRoot="$1"
+sVersion="$2"
+for sExpected in "css/style-$sVersion.css" "js/app-$sVersion.js" "js/dashboard-$sVersion.js" "js/hc-core-guard-$sVersion.js"; do
+    [ -f "$pRoot/$sExpected" ] || exit 1
+done
+for pAsset in "$pRoot/css/"*.css "$pRoot/js/"*.js; do
+    [ -f "$pAsset" ] || continue
+    case "$pAsset" in
+        "$pRoot/css/style-$sVersion.css"|"$pRoot/js/app-$sVersion.js"|"$pRoot/js/dashboard-$sVersion.js"|"$pRoot/js/hc-core-guard-$sVersion.js") ;;
+        *) echo "Stale deployed asset: $pAsset" >&2; exit 1 ;;
+    esac
+done
+' sh "$TARGET_DIR" "$SOURCE_VERSION" || die "Installed CSS/JS contains obsolete assets; code rollback will be attempted."
+say "PASS: Installed CSS/JS contain only the current release assets."
 # Zálohy kódu ponechat mimo custom_apps pro případnou obnovu.
 
 say "Checking application state..."

@@ -74,11 +74,47 @@ class NotificationService {
         ];
     }
 
+    /**
+     * Kontrola nastavení před jeho uložením. Používá se také při odesílání,
+     * aby historicky uložené tokeny nikdy neodešly přes nešifrovaný HTTP.
+     */
+    public function validatePreferences(string $uid, bool $ntfyEnabled, string $ntfyServer, string $ntfyTopic, ?string $ntfyToken): void {
+        $server = rtrim(trim($ntfyServer), '/');
+        if ($server === '') $server = 'https://ntfy.sh';
+        $topic = trim($ntfyTopic);
+        $storedToken = $this->config->getUserValue($uid, Application::APP_ID, 'ntfy_token', '');
+        $hasToken = $ntfyToken === null ? $storedToken !== '' : trim($ntfyToken) !== '';
+        if ($ntfyToken !== null && (strlen($ntfyToken) > 4096 || preg_match('/[\x00-\x1F\x7F]/', $ntfyToken))) {
+            throw new \InvalidArgumentException('Invalid ntfy token');
+        }
+        $this->validateTarget($server, $topic, $hasToken && $ntfyEnabled);
+    }
+
+    /** Kontrola cílové URL a hlaviček i před samotným HTTP požadavkem. */
+    private function validateTarget(string $server, string $topic, bool $hasToken): void {
+        if (strlen($server) > 2048 || preg_match('/[\x00-\x20\x7F]/', $server)) {
+            throw new \InvalidArgumentException('Invalid ntfy server URL');
+        }
+        $url = parse_url($server);
+        $scheme = is_array($url) ? strtolower((string)($url['scheme'] ?? '')) : '';
+        if (!is_array($url) || !in_array($scheme, ['http', 'https'], true)
+            || empty($url['host']) || isset($url['user']) || isset($url['pass'])
+            || isset($url['query']) || isset($url['fragment'])) {
+            throw new \InvalidArgumentException('Invalid ntfy server URL');
+        }
+        if ($hasToken && $scheme !== 'https') {
+            throw new \InvalidArgumentException('ntfy with an authorization token requires HTTPS');
+        }
+        if (strlen($topic) > 128 || ($topic !== '' && !preg_match('/^[\p{L}\p{N}._~-]+$/uD', $topic))) {
+            throw new \InvalidArgumentException('Invalid ntfy topic');
+        }
+    }
+
     public function savePreferences(string $uid, bool $nextcloudEnabled, bool $ntfyEnabled, string $ntfyServer, string $ntfyTopic, ?string $ntfyToken, array $events): array {
         $ntfyServer = rtrim(trim($ntfyServer), '/');
         if ($ntfyServer === '') $ntfyServer = 'https://ntfy.sh';
-        if (!preg_match('#^https?://#i', $ntfyServer)) throw new \InvalidArgumentException('ntfy server must use http:// or https://');
         $ntfyTopic = trim($ntfyTopic);
+        $this->validatePreferences($uid, $ntfyEnabled, $ntfyServer, $ntfyTopic, $ntfyToken);
         $cleanEvents = $this->defaultEvents();
         foreach ($cleanEvents as $key => $default) $cleanEvents[$key] = array_key_exists($key, $events) ? (bool)$events[$key] : $default;
         $this->config->setUserValue($uid, Application::APP_ID, 'notify_nextcloud', $nextcloudEnabled ? '1' : '0');
@@ -168,10 +204,19 @@ class NotificationService {
 
     private function sendNtfy(array $prefs, string $title, string $body, array $tags, int $priority, string $clickUrl): void {
         $server = rtrim((string)$prefs['ntfyServer'], '/');
-        $topic = rawurlencode((string)$prefs['ntfyTopic']);
+        $rawTopic = (string)$prefs['ntfyTopic'];
+        $this->validateTarget($server, $rawTopic, ($prefs['ntfyToken'] ?? '') !== '');
+        if ($rawTopic === '') throw new \InvalidArgumentException('ntfy topic is empty');
+        $topic = rawurlencode($rawTopic);
         $headers = ['Title' => $title, 'Priority' => (string)$priority, 'Tags' => implode(',', $tags), 'Click' => $clickUrl, 'Content-Type' => 'text/plain; charset=utf-8'];
         if (($prefs['ntfyToken'] ?? '') !== '') $headers['Authorization'] = 'Bearer ' . $prefs['ntfyToken'];
-        $this->clientService->newClient()->post($server . '/' . $topic, ['headers' => $headers, 'body' => $body, 'timeout' => 10]);
+        $response = $this->clientService->newClient()->post($server . '/' . $topic, [
+            'headers' => $headers, 'body' => $body, 'timeout' => 10, 'allow_redirects' => false,
+        ]);
+        $status = $response->getStatusCode();
+        if ($status < 200 || $status >= 300) {
+            throw new \RuntimeException('ntfy server returned HTTP ' . $status);
+        }
     }
 
     private function noteLink(Note $note): string {

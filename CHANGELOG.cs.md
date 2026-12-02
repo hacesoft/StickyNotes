@@ -1,5 +1,127 @@
 # Přehled změn
 
+## 2.0.30 — 2026-12-02
+
+- Opraven vývojářský instalátor: při nálezu starých verzovaných CSS/JS v existujícím checkoutu se již nezastaví v kroku 05/19. Před kopírováním provede bezpečnou dvoufázovou kontrolu a přesune pouze rozpoznané historické soubory do `.hc-asset-archives/` mimo `src/`, bez jejich smazání.
+- Stejný postup funguje i v `build-release.sh`; ověření `src/`, izolované instalační kopie i finálních ZIP/TAR.GZ zůstává blokující. Neznámé soubory a symbolické odkazy nejsou automaticky přesouvány.
+- Doplněny záložní cesty do `.gitignore`, vývojářské návody a bezpečné chování přepínače `--prune`. Všechny čtyři aktuální assety používají verzi 2.0.30. Databáze, lístečky, sdílení a Core beze změny.
+
+## 2.0.29 — 2026-12-02
+
+- Doplněna blokující kontrola verzovaných CSS/JS souborů: ve zdrojích, GitHub ZIPu, runtime ZIPu a TAR.GZ je povolen právě jeden aktuální CSS a tři aktuální JS soubory. Vývojářský instalátor ověřuje také cílovou instalaci; uživatelská data zůstávají nedotčena.
+- Doplněn cílený nástroj pro odstranění starých verzovaných CSS/JS souborů ve vývojovém Git checkoutu a český/anglický návod, jak přenést i jejich odstranění do GitHubu (`git add -A`).
+
+- Migrace čtyř tabulek nyní používá výslovné názvy u `hasTable()` / `getTable()` / `createTable()` i přímé deklarace sloupců a indexů podle osvědčeného vzoru FamilyTree. Statická kontrola Publisheru CP21 tak nemusí odvozovat názvy tabulek z proměnných.
+- Zachovány přesně stejné čtyři tabulky, 32 sloupců, 7 indexů, typy, výchozí hodnoty a bezpečnostní pravidla jako ve 2.0.28. Žádné mazání lístečků, kategorií, sdílení ani reset historie migrací. Opravné kroky a vývojářský instalátor zůstávají beze změny.
+- Zvýšena verze a názvy verzovaných souborů na 2.0.29; žádné funkční změny rozhraní.
+
+## 2.0.28 — 2026-12-02
+
+- Opraven pád vývojářského `install.sh` na Nextcloudu 35.0.3, který nemá příkaz `occ migrations:migrate`. Nativní migrace a repair kroky spouští Nextcloud při `app:enable` a v případě potřeby se použije pouze cílené API aktualizace aplikace.
+- Doplněna nezávislá **kontrola pouze pro čtení** všech čtyř tabulek, požadovaných sloupců, primárních klíčů a indexů. Existující lístečky, sdílení, kategorie i historie migrace 2.0.27 zůstávají beze změny.
+- Zachována obnova původního kódu při selhání. Dokumentace vysvětluje, že nativní migrace databáze mohou zůstat provedené i po vrácení kódu.
+
+## 2.0.27
+
+- Opravena první instalace databáze z Nextcloud App Storu/OCC: nativní, nedestruktivní migrace pro všechny čtyři tabulky.
+- Doplněna kontrola schématu po instalaci/aktualizaci, bezpečné doplnění indexů a volitelných sloupců.
+- Vývojářský instalátor používá historii migrací OCC. Existující lístečky, sdílení a kategorie se nemažou.
+- Podpora databázových kontrol CP21 Publisheru 0.3.41; neúplná dříve používaná databáze zůstává blokovaná.
+
+## 2.0.26 — 2026-12-02
+
+- Odstraněn nadbytečný podtitulek „Dvojklikem na nadpis obnovíte polohu okna“ z hlavičky Nastavení aplikace. Zachována možnost přesouvání okna a jeho dosavadní ovládání.
+- Odstraněny nepoužívané CSS styly podtitulku a překladový klíč ze všech 11 jazykových katalogů. Žádné změny lístečků, databáze, sdílení, notifikací nebo Core.
+- Verze aplikace a názvy načítaných frontendových souborů aktualizovány na 2.0.26.
+
+## 2.0.25 — 2026-12-02
+
+- Doplněn překlad nápovědy pro obnovení polohy okna dvojklikem ve všech 11 jazycích a odstraněny nepoužívané překlady kontroly aktualizací a porovnávání verzí s GitHubem.
+- Lokalizována uživatelská hlášení při spuštění, chybách rozhraní a známých chybách API (oprávnění, validace a ntfy). Stabilní interní identifikátory chyb a HTTP stavy zůstávají stejné; nepředvídané chyby zobrazí bezpečnou lokalizovanou zprávu a diagnostika zůstane v konzoli.
+- Dokumentace nově popisuje zasouvací desktopový panel a osobní ukládání jeho stavu. Historické zmínky o globálním About jsou upřesněny; aktuálně platí nastavení pro jednotlivé aplikace přes Core 0.20.9+.
+- Aktualizovány verzované soubory a vydávací metadata. Bez změn databáze, obsahu lístečků, oprávnění, oznámení, editoru nebo Core.
+
+## 2.0.24 — 2026-12-02
+
+- Nová předposlední záložka **Přístup a viditelnost**, přístupná výhradně správcům; checkboxy Widget, Rozložení, Oznámení (a zvlášť Nextcloud a ntfy) a omezení About pouze pro Sticky Notes (Core 0.20.9+).
+- Nastavení viditelnosti karet je globální jen pro Sticky Notes a ukládá se serverem; běžný uživatel nemůže měnit globální konfiguraci ani API. Viditelná karta Widget je pro něj pouze ke čtení.
+- Omezení About se ukládá přes administrátorské API Sticky Notes pod klíčem `hc_stickynotes/core_about_visibility`. Core 0.20.9 jej načítá pro tuto aplikaci; ostatní aplikace ani technická oprávnění se nemění.
+- Skrytí karty nemění uživatelská data, tokeny, notifikační preference ani samotné doručování upozornění. Bez databázových migrací a bez změn editoru.
+
+## 2.0.23 — 2026-12-01
+
+- Desktopová hlavička má statistiky (Celkem / Aktivní / Dokončené) na stejném řádku jako název aplikace, zarovnané doprava; číslo verze zůstává pod názvem. Na menší šířky a dotykový mobil/tablet se zatím nesahá. Počty a jejich výpočet zůstávají beze změny.
+
+
+## 2.0.22 — 2026-12-01
+
+- Odstraněna duplicitní položka „O aplikaci“ z levého menu. Jediný vstup zůstává přes **Nastavení aplikace → O aplikaci**, kde plný i omezený obsah vykresluje přímo HC Shared App Core.
+- Opraveno příliš velké logo HC Shared App Core v About: odstraněno plošné CSS `height:auto` zasahující do grafiky sdílených komponent; pouze uvnitř About je navíc omezen maximální rozměr ikon.
+- Beze změn uložených lístečků, databáze, ntfy a sdílení. Omezení About je od 2.0.24 samostatné pro každou aplikaci.
+
+
+## 2.0.21 — 2026-12-01
+
+- Sjednoceno About se záložkou nastavení podle FamilyTree: plný i omezený obsah vytváří výhradně Shared App Core včetně vydavatele a testování.
+- Doplněno desktopové ouško a zasouvací levý panel; stav se ukládá samostatně pro každý účet Nextcloudu.
+- Opraveno tlačítko Nový lísteček: běžné responzivní tlačítko bez ořezu textu.
+- Výsuvný panel mobilu/tabletu, data, oprávnění, ntfy i nastavení Dashboardu beze změny.
+
+## 2.0.20 — 2026-12-01
+
+- Historický stav 2.0.20: Opraveno zobrazení About při tehdejší globální politice Core „Pouze správci“ (od 2.0.24 ji nahradila politika pro konkrétní aplikaci): položka nyní zůstává dostupná běžným uživatelům a otevírá omezenou kartu se sdělením o uzamčení, bez přístupu k administrátorským informacím. Plné About dál poskytuje Core pouze autorizovaným uživatelům.
+- Doplněny překlady dvou nových hlášení do všech 11 jazyků. Změny nezasahují do dat, sdílení, notifikací ani databázového schématu.
+
+
+## 2.0.19 — 2026-12-01
+
+- Stávající tlačítka stavových filtrů (Vše, Moje lístečky, Přiřazené mně, Sdílené a Hotovo) přesunuta do samostatného rozbalovacího stromu **Filtry** vedle stromu **Kategorie**. Uvnitř zůstává také hledání, řazení a osobní stránkování. Význam filtrů ani viditelnost lístečků se nemění.
+- Opravena šířka tlačítka **Nový lísteček** v levém panelu na počítači i ve výsuvné nabídce na dotykových zařízeních; odstraněno zbytečné vodorovné posouvání.
+- Zachován pevný svisle posouvatelný panel na počítači a výsuvná nabídka na mobilu/tabletu. Aktualizována dokumentace a verze frontendových souborů na 2.0.19. Bez změny databáze nebo obsahu lístečků.
+
+## 2.0.18 — 2026-12-01
+
+- Zvýšena verze na 2.0.18 pro aktualizaci prostřednictvím Nextcloud App Storu / OCC. Sjednocena verze v `info.xml`, názvech JS/CSS, odkazech v šablonách a controlleru, sestavovacích kontrolách a aktuální dokumentaci.
+- Obsahuje hlavičku podle FamilyTree (ikona, název, skutečně instalovaná verze), tlačítko Nový lísteček v levém panelu a rozbalovací skupinu kategorií připravené v předchozí testovací verzi 2.0.17. Bez změny datového modelu, migrace lístečků nebo další funkční změny při tomto zvýšení verze.
+
+## 2.0.17 — 2026-11-30
+
+- Sjednocena hlavička podle FamilyTree: schválená ikona aplikace, název a malá verze převzatá ze skutečně instalované verze. Akce „Nový lísteček“ přesunuta do horní části levého panelu (na dotykových zařízeních do stejné výsuvné karty); kategorie sdruženy do rozbalovací stromové sekce. Filtry, existující záznamy, stránkování a oprávnění zůstávají beze změny.
+
+- Oprávnění Dashboard widgetu: počet řádků a sloupců je nově **globální administrátorské nastavení**; přidána serverová kontrola role admin (neoprávněný zápis HTTP 403) a oddělené API od osobních preferencí. Původní osobní klíče zůstávají zachovány, ale widget je nepoužívá.
+- Rozšířeny české i anglické návody a README o tabulku „kdo co nastavuje, kde a kam se ukládá“; nová UI hlášení přeložena do 11 jazyků.
+
+- Historický stav 2.0.17: levý panel byl na počítači trvale viditelný (od 2.0.21 jej lze zasouvat ouškem); výsuvná karta se používá pouze na dotykových telefonech a tabletech. Dlouhé názvy kategorií a voleb se zkracují výpustkou, celý název je v titulku.
+- Výchozí filtr zobrazuje všechny aktivní přístupné lístečky, ale respektuje osobní stránkování (nově 24 na stránku). Volba „Bez stránkování“ zůstává samostatná a výslovně uložené preference včetně této volby se nemění.
+- Nové osobní nastavení viditelnosti přiřazení, kategorie a termínu na lístečku. Skrytí je pouze vizuální a nemění vlastníka, sdílení, termíny, úkoly ani notifikace.
+- Doplněny překlady do všech 11 jazyků; Core, HTML editor a databázové záznamy lístečků zůstávají nedotčeny.
+
+- Opraveno překrývání přiřazených uživatelů/skupin a termínu tlačítky akcí v patičce lístečku (GitHub issue #3). Akce jsou nyní ve vlastním řádku, údaje se podle šířky lístečku zalamují; bez změn dat nebo oprávnění.
+
+- Integrace jednotného About podle oficiálního balíčku Core 0.19.1: bindVisibility/getPolicy/mount/dialogs.open; bez duplicitní implementace oprávnění a kontroly verzí.
+- Přizpůsobena navigace vzoru FamilyTree: na desktopu kompaktní postranní panel, na telefonu a tabletu výsuvná karta s bočním ouškem a clonou. Kategorie, filtry i osobní nastavení zůstávají dostupné.
+- Upřesněn inventář a požadavky modernizace editoru pro budoucí Core. Migrace HTML/Markdown zatím není součástí 2.0.17.
+
+- Filtry, kategorie a řazení přesunuty do přehledné levé navigace na počítači, na mobilu zůstává dosavadní výsuvná nabídka (GitHub issue #2).
+- Správa stylů a nastavení aplikace přesunuty do spodní části nabídky; přidání lístečku zůstává v hlavní liště.
+- Odstraněno duplicitní tlačítko kontroly aktualizací na GitHubu; About nadále vykresluje Shared App Core a dostává informace o vydavateli, webu a poděkování testerovi.
+- NTFY a ostatní nastavení zůstávají individuální pro uživatele. Beze změn uložených tokenů, obsahu, sdílení, databáze a přístupových práv.
+- Administrátorské volby nového About v Core je před vydáním nutné ověřit s aktuálními (nedodanými) zdroji. Migrace společného editoru není součástí této verze.
+
+- Technické parametry ntfy jsou sbalené v rozbalovací části osobních notifikací; zapnutí kanálu ani uložená konfigurace se nemění.
+
+## 2.0.16 — 2026-11-27
+
+- Zpřísněno serverové ověřování sdílení: příjemce musí být existující uživatel nebo skupina Nextcloudu; neplatná oprávnění a neplatné přiřazení končí HTTP 400 bez uložení.
+- Seznam příjemců sdílení již dostává pouze vlastník lístečku. Sdílenému uživateli zůstává jeho vlastní přístup ke čtení či úpravě podle oprávnění.
+- Vyhledávání uživatelů a skupin nevrací kompletní seznam při prázdném/jednoznakovém dotazu nebo vyhledávání samotných zástupných znaků; požaduje alespoň dva skutečné znaky a omezuje počet výsledků.
+- ntfy: ověřování cílové URL a tématu, zákaz nezabezpečeného HTTP při použití tokenu (včetně dříve uložených tokenů), zákaz přesměrování HTTP klienta a kontrola stavu odpovědi. HTTP bez tokenu zůstává povolené, avšak přenáší text notifikací nešifrovaně.
+- Vstupní limity: prostý obsah lístečku maximálně 256 KiB, formátovaný HTML obsah editoru maximálně 256 KiB, omezené délky dalších polí a počet položek rozložení.
+- Při odstranění lístečku se po úspěšném smazání z databáze odstraní také uložená formátovací data vlastníka. Smazání poznámky a sdílení je transakční.
+- Opraveno nechtěné mazání přiřazených uživatelů při částečné aktualizaci lístečku; ošetřena také změna a explicitní odebrání termínu.
+- Zachováno původní 11jazyčné XML, ikona a odkazy na screenshoty, které nejsou součástí žádného ZIPu. Všechny změny provedeny bez migrace databáze nebo zásahů do uložených dat.
+- Před vydáním ověřena PHP/JS syntaxe, sestavení pro Publisher a lokální izolované testy přístupových práv. Plná integrace na Nextcloudu 35 vyžaduje test před vydáním.
+
 ## 2.0.15 — 2026-11-27
 
 - Opraven pád aplikace na Nextcloudu 35: `PageController` používá podporované rozhraní `OCP\App\IAppManager` místo neexistujícího `OCP\IAppManager`.

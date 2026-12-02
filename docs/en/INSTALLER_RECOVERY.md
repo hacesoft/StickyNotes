@@ -20,3 +20,12 @@ Retain your database backup when deploying to live data. Browser behavior, permi
 ## Required placement of working files
 
 `custom_apps` is exclusively for live application directories named exactly after their App IDs. Before its first `occ` call, the installer uses `scripts/custom-apps-safety.sh` to move leftover copies of our applications with a duplicate `appinfo/info.xml` to `<datadirectory>/hc-core-deployment-backups/custom-apps-quarantine/`; it does not delete them. Incoming code is checked in `/tmp`, and the installer's private working directories are cleaned up on failure. Backups remain outside `custom_apps`. The same rule applies to a separate cron application mount.
+
+
+### Nextcloud-native migrations since 2.0.27
+
+The four `hc_stickynotes_*` tables are now provisioned by `lib/Migration/Version2000Date20261202000000.php` on ordinary App Store/OCC install and upgrades. A registered `install` and `post-migration` `VerifySchema` repair step verifies every table, column, index and primary key. The developer `install.sh` delegates schema creation to OCC; the standalone `scripts/ensure-schema.php` is an older maintenance tool, **not** required for standard installation. Missing or incomplete previously used tables are reported, not silently replaced or dropped. Create a verified database backup before upgrading.
+
+### Developer installation on Nextcloud 35 (2.0.28)
+
+`sudo sh install.sh` uses `occ app:enable` to run versioned migrations and registered repair steps. If an app-specific upgrade remains pending, it uses the public `IAppManager::upgradeApp` API. The installer does **not** call `occ migrations:migrate`, which may be absent from an installation. After the operation it checks the registered app version and independently verifies four tables, all required columns, primary keys and indexes **without writing to the database**. A failed operation restores application code and the previously recorded app version. A successful native migration may remain in the database even after code rollback, so keep a tested DB backup and investigate rather than assuming a database rollback.

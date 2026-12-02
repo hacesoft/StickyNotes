@@ -12,7 +12,7 @@ Sticky Notes je aplikace Nextcloudu pro rychlé poznámky a jednoduché osobní,
 
 ## Hlavní obrazovka
 
-V horní části aplikace jsou statistiky lístečků a ovládací prvky pro filtrování, řazení, stránkování a vyhledávání. Samotné lístečky jsou zobrazené v pracovní ploše aplikace.
+V levém panelu jsou filtry, kategorie a nástroje; samotné lístečky jsou v pracovní ploše. Výchozí filtr **Všechny** zobrazuje všechny aktivní dostupné lístečky, ale respektuje osobní počet na stránku (nové účty 24). Každý uživatel si může individuálně vypnout zobrazování přiřazení, kategorií a termínů na lístečcích.
 
 K dispozici jsou pohledy pro všechny lístečky, vlastní lístečky, lístečky přiřazené aktuálnímu uživateli, sdílené a hotové.
 
@@ -46,7 +46,7 @@ Lístečky lze přiřazovat jednotlivým uživatelům nebo skupinám Nextcloudu.
 
 ## Dashboard
 
-Sticky Notes obsahuje Dashboard widget, takže důležité lístečky mohou být viditelné bez otevření celé aplikace. Viz [Dashboard widget](../cz/DASHBOARD_CZ.md).
+Sticky Notes obsahuje Dashboard widget, takže důležité lístečky mohou být viditelné bez otevření celé aplikace. **Počet řádků a sloupců widgetu nastavuje pouze správce Nextcloudu**; zobrazení vlastních lístečků a osobní stránkování aplikace zůstávají na každém uživateli. Viz [Dashboard widget](../cz/DASHBOARD_CZ.md).
 
 ## Desktop, tablet a mobil
 

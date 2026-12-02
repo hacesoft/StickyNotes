@@ -20,3 +20,12 @@ Před nasazením nad živá data ponechte existující zálohu databáze. Výsle
 ## Závazné umístění pracovních souborů
 
 `custom_apps` je výhradně produkční adresář: obsahuje pouze živou složku přesně pojmenovanou podle App ID. Instalátor před prvním `occ` pomocí `scripts/custom-apps-safety.sh` přesune dřívější chybné kopie našich aplikací s duplicitním `appinfo/info.xml` do `<datadirectory>/hc-core-deployment-backups/custom-apps-quarantine/`; nemaže je. Nový kód kontroluje v `/tmp` a při chybě uklidí své pracovní adresáře. Zálohy zůstávají mimo `custom_apps`. Stejné pravidlo platí i pro samostatný cron svazek.
+
+
+### Nativní migrace Nextcloudu od verze 2.0.27
+
+Čtyři tabulky `hc_stickynotes_*` se při instalaci z App Storu nebo přes OCC nově vytvářejí verzovanou migrací v `lib/Migration/Version2000Date20261202000000.php`. Kroky `install` a `post-migration` ověřují tabulky, sloupce, indexy i primární klíče. Vývojářský `install.sh` používá nativní migrace OCC, pomocný `scripts/ensure-schema.php` není součástí běžné instalace. Neúplné schéma dříve používané databáze se neobnovuje potichu prázdnými tabulkami, ale hlásí se k ruční diagnostice. Před aktualizací proveďte konzistentní zálohu.
+
+### Vývojářská instalace na Nextcloudu 35 (2.0.28)
+
+`sudo sh install.sh` spustí nativní migrace a repair kroky přes `occ app:enable` a případný cílený upgrade aplikace přes `IAppManager::upgradeApp`. Nevolá `occ migrations:migrate`, který v některých instalacích není dostupný. Po aktivaci nezávisle a **pouze pro čtení** ověří všechny čtyři tabulky, sloupce, primární klíče a indexy. Při selhání obnoví původní kód a evidovanou verzi. Nativní databázové migrace ale mohou zůstat provedené i po návratu kódu; proto je nutná ověřená záloha databáze.

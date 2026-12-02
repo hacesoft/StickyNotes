@@ -8,3 +8,6 @@ __pycache__/
 Thumbs.db
 node_modules/
 coverage/
+
+# Safe backups of obsolete frontend assets moved out of src/
+.hc-asset-archives/

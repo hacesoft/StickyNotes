@@ -29,3 +29,5 @@ The application supports assignment notifications. Application settings control 
 ## Privacy
 
 Normal operation does not require an external cloud service. Sticky Notes uses Nextcloud's local database, users, groups, and notification system.
+
+**Privacy:** Only the note owner can view the list of share recipients. Search for a recipient using at least two characters. Shares can only target existing Nextcloud users or groups.

@@ -38,3 +38,5 @@ Interní Nextcloud notifikace mohou obsahovat podrobnější kontext. Notifikace
 Kontrolu termínů provádí background job Sticky Notes každých přibližně 5 minut. Skutečný okamžik doručení proto závisí na tom, jak často Nextcloud spouští své úlohy na pozadí. Pro spolehlivé připomínky je doporučen systémový cron Nextcloudu.
 
 Stejná připomínka se pro stejný termín neposílá opakovaně. Pokud se termín úkolu změní, nový termín může vytvořit novou sadu upozornění.
+
+**Bezpečnost ntfy:** Pokud používáte přístupový token, musí být server dostupný přes HTTPS. Bez tokenu lze používat i HTTP, ale obsah oznámení potom není při přenosu šifrován. Aplikace nepovoluje HTTP přesměrování pro odesílání ntfy.

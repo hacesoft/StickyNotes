@@ -17,6 +17,7 @@ use OCP\IRequest;
 use OCP\IUserSession;
 
 class EditorController extends Controller {
+    private const MAX_EDITOR_BYTES = 262144;
     public function __construct(
         IRequest $request,
         private NoteMapper $noteMapper,
@@ -119,6 +120,11 @@ class EditorController extends Controller {
             return new DataResponse(['error' => 'Edit permission required'], Http::STATUS_FORBIDDEN);
         }
 
+        // DOM parser smí zpracovat pouze omezeně velký vstup.
+        if (!is_string($editor['titleHtml'] ?? '') || !is_string($editor['bodyHtml'] ?? '')
+            || strlen($editor['titleHtml'] ?? '') + strlen($editor['bodyHtml'] ?? '') > self::MAX_EDITOR_BYTES) {
+            return new DataResponse(['error' => 'Editor content is too large or invalid'], Http::STATUS_BAD_REQUEST);
+        }
         // Store formatting under the note owner's config so all viewers see the same formatting.
         $clean = [
             'titleHtml' => $this->sanitize((string)($editor['titleHtml'] ?? '')),

@@ -13,7 +13,7 @@ Widget poskytuje kompaktní pohled na lístečky bez nutnosti otevřít celou ap
 
 ## Počet lístečků
 
-Rozložení widgetu lze konfigurovat počtem sloupců a řádků. Tím se určuje, kolik lístečků se může do widgetu vejít.
+Počet sloupců (1–4) a řádků (1–6) widgetu nastavuje **pouze správce Nextcloudu** v aplikaci Žluté lístečky → Nastavení → Widget. Nastavení platí pro všechny uživatele (výchozí 2 × 4). Běžný uživatel může widget používat a spravovat ve svém Dashboardu podle možností Nextcloudu, nikoli měnit jeho společné rozložení.
 
 ## Pořadí
 

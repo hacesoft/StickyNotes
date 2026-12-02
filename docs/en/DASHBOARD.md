@@ -13,7 +13,7 @@ The widget provides a compact view of sticky notes without opening the full appl
 
 ## Number of notes
 
-The widget layout can be configured by column and row count, which determines how many notes can fit into the available space.
+Only a **Nextcloud administrator** can set the widget column count (1–4) and row count (1–6) via Sticky Notes → Settings → Widget. The layout is global for all users (default 2 × 4). Users may still manage whether the widget appears on their own Nextcloud Dashboard, but cannot change its global internal layout.
 
 ## Ordering
 

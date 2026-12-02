@@ -1,5 +1,7 @@
 (() => {
 'use strict';
+/* 2026-12-02 / 2.0.29: localized dashboard failure; original HTTP/API error is logged to the console.
+ * Hungarian notation for new changes: s=string, o=object, b=boolean. */
 
 const api=async(path)=>{
     const r=await fetch(OC.generateUrl('/apps/hc_stickynotes'+path),{
@@ -9,7 +11,10 @@ const api=async(path)=>{
     const text=await r.text();
     let data={};
     try{data=text?JSON.parse(text):{}}catch(_){data={}}
-    if(!r.ok)throw new Error(data.error||r.statusText);
+    if(!r.ok){
+        console.error('[Sticky Notes Dashboard API]',r.status,data.error||r.statusText);
+        throw new Error(t('hc_stickynotes','The operation failed. Please try again.'));
+    }
     return data;
 };
 

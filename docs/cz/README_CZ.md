@@ -18,7 +18,7 @@ Vítejte v dokumentaci aplikace **Hacesoft Žluté lístečky** pro Nextcloud. Z
 - [Docker nasazení pouze pro vývojáře](DEVELOPMENT_CZ.md)
 - [Obnova vývojářské instalace](OPRAVA_INSTALACE.md)
 
-**Požadavky:** Nextcloud 35, PHP 8.3+ a zapnutá aplikace [Hacesoft Shared App Core 0.18.8+](https://github.com/hacesoft/core). Běžná instalace je z podepsaného App Storu; zdrojový ZIP a `install.sh` jsou pouze pro vývojáře.
+**Požadavky:** Nextcloud 35, PHP 8.3+ a zapnutá aplikace [Hacesoft Shared App Core 0.20.9+](https://github.com/hacesoft/core). Běžná instalace je z podepsaného App Storu; zdrojový ZIP a `install.sh` jsou pouze pro vývojáře.
 
 ## Obrázky a vydání
 

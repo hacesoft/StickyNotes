@@ -29,3 +29,5 @@ Aplikace podporuje notifikace při přiřazení úkolů. Nastavení aplikace umo
 ## Soukromí
 
 Pro běžný provoz není potřeba externí cloudová služba. Aplikace používá lokální databázi, uživatele, skupiny a notifikace Nextcloudu.
+
+**Soukromí:** Seznam ostatních příjemců sdílení vidí pouze vlastník lístečku. Při vyhledávání příjemců zadejte alespoň dva znaky. Aplikace dovolí sdílet pouze s existujícími účty nebo skupinami.
