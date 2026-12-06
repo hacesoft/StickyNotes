@@ -1,47 +1,42 @@
-# Správa CSS a JavaScriptu při vydávání
+# Správa CSS a JavaScriptu – trvalý standard HaCeSOFT
 
-Verze aplikace je jediný zdroj pravdy: `src/appinfo/info.xml` (`<version>`).
+**Platí od Sticky Notes 2.0.31.** Verze aplikace se zapisuje do `src/appinfo/info.xml`, dokumentace a názvů vydávacích archivů, **nikoli do CSS/JS názvů**.
 
-## Přesně čtyři aktuální soubory
+## Přesně čtyři soubory se stálým názvem
 
-Pro vydání **2.0.30** smí instalační zdrojový adresář obsahovat pouze:
+- `src/css/style.css`
+- `src/js/app.js`
+- `src/js/dashboard.js`
+- `src/js/hc-core-guard.js`
 
-- `src/css/style-2.0.30.css`
-- `src/js/app-2.0.30.js`
-- `src/js/dashboard-2.0.30.js`
-- `src/js/hc-core-guard-2.0.30.js`
+Tyto názvy se při dalších aktualizacích nemění; přepisuje se pouze obsah. Nepřidávejte do `src/css/` nebo `src/js/` další kopie s číslem verze.
 
-**Staré soubory z předchozích verzí v těchto složkách neuchovávat.** Historie je v Git commitech a changelogu, nikoli ve více aktivních JS/CSS souborech. Při další verzi musí být všechna čtyři jména sjednocena s novým číslem a odkazy v PHP šablonách, controlleru a Dashboard widgetu aktualizovány.
+## Cache Nextcloudu
 
-## Automatická kontrola a archivace
+`style.css`, `dashboard.js` a `hc-core-guard.js` načítá Nextcloud nativně přes `Util::addStyle()` / `Util::addScript()` a jeho vlastní zneplatnění cache při aktualizaci aplikace.
 
-`sudo sh install.sh` a `sh build-release.sh` nyní **automaticky uklidí známé staré verze**, které po rozbalení nového ZIPu mohou zůstat ve vývojovém adresáři. Před nasazením:
+Hlavní `app.js` se kvůli ověření Shared App Core načítá dynamicky přes `hc-core-guard.js`. Guard zachovává explicitní parametr **`?v=<verze aplikace>`** ze serverového `appVersion`. URL tedy při vydání nové verze dostane nový parametr, i když název souboru zůstává stejný. Nepřidávejte ručně verzovaný název souboru.
 
-1. Ověří, že existují všechny **čtyři aktuální soubory**.
-2. V prvním průchodu ověří všechna CSS/JS. Odmítne neznámé soubory, neplatná čísla verzí a symbolické odkazy. Do tohoto okamžiku nic nepřesouvá.
-3. Pouze historické soubory čtyř známých rodin přesune z `src/` do časově označené zálohy `.hc-asset-archives/<datum>/css/` nebo `js/`.
-4. Zkontroluje výsledný čistý zdrojový adresář, izolovanou instalaci a veřejné i runtime archivy.
+## Jednorázový přechod ze starších verzí
 
-**Žádný historický CSS/JS soubor se nemaže.** Složka se zálohami je ignorována Gitem a není přibalená v ZIP/TAR.GZ. Uložené lístečky, konfiguraci a databázi čištění vůbec neotevírá.
+`sudo sh install.sh` a `sh build-release.sh` nejprve ověří přítomnost všech čtyř stálých souborů a odkazy z PHP šablon, controlleru a Dashboard widgetu. **Teprve potom** přesunou pouze známé historické soubory rodin `style-<verze>.css`, `app-<verze>.js`, `dashboard-<verze>.js` a `hc-core-guard-<verze>.js` ze `src/` do lokálního adresáře `.hc-asset-archives/<čas>/` (ignorovaného Gitem).
 
-Pro ruční kontrolu je k dispozici:
+**Staré soubory se neodstraňují bez zálohy.** Neznámý název, symbolický odkaz nebo neaktuální PHP reference instalaci bezpečně zastaví. Čištění neotevírá databázi, konfiguraci ani obsah lístečků.
+
+Ruční kontrola a archivace ve vývojovém checkoutu:
 
 ```sh
 python3 scripts/verify-versioned-assets.py --root .
-```
-
-Pro cílený bezpečný úklid, i bez instalace, lze spustit:
-
-```sh
 sh scripts/archive-versioned-assets.sh .
-# Případně stejný postup přes kontrolní Python skript:
-python3 scripts/verify-versioned-assets.py --root . --prune
+python3 scripts/verify-versioned-assets.py --root .
 ```
 
-Oba postupy staré soubory **archivují**, neodstraňují. Po tomto úklidu GitHub Desktop ukáže odstranění historických JS/CSS z pracovního stromu. Změny je třeba zahrnout do commitu; **nahrání nových souborů na GitHub samo staré nesmaže**. Historické soubory lze obnovit z `.hc-asset-archives/` či historie Gitu.
+Nebo `python3 scripts/verify-versioned-assets.py --root . --prune`. Přípona `--prune` zde znamená **archivaci**, nikoli smazání.
 
-Tento nástroj je určen pro **vývojový checkout**, nikoli ruční použití uvnitř běžící instalace `custom_apps`. Běžní uživatelé aktualizují aplikaci podepsaným balíčkem přes Nextcloud App Store; `sudo sh install.sh` je výhradně pro vývojáře s podporovaným Docker prostředím.
+**GitHub Desktop:** po převodu musí být staré sledované CSS/JS viditelné jako `Deleted` a čtyři nové stálé soubory jako `Added`. Změny zahrňte do jednoho commitu. Pouhé rozbalení ZIPu ani přidání nových souborů samo staré soubory v Git repozitáři neodstraní. Staré verze lze obnovit z lokálního archivu nebo Git historie.
 
-## Kontroly před vydáním
+Tento nástroj je určen pro vývojový projekt, ne pro ruční práci uvnitř živé instalace `custom_apps`. Oficiální aktualizace se provádí podepsaným balíčkem přes Nextcloud App Store; vývojářský instalátor používá izolovanou instalaci a kontrolu skutečného cílového adresáře.
 
-Ověřit: jeden aktuální CSS, právě tři aktuální JS, odkazy ze šablon a Dashboardu na stejnou verzi, čistý GitHub zdrojový ZIP, runtime ZIP i TAR.GZ bez historických souborů, správnou instalaci v izolovaném Nextcloudu. Případné staré soubory v již existujícím GitHub repozitáři vyčistit samostatným commitem; ZIP je sám na serveru nesmaže.
+## Kontrola úplnosti archivů
+
+Vývojový projektový archiv `-RAW-SOURCE.zip` i následné ověřené zdrojové a instalační výstupy musejí zachovat **přesně čtyři stálé soubory** bez historických duplicit. Každá aktivní reference v PHP musí mířit na existující soubor. Původní ikona musí zůstat beze změny, externí screenshoty se nepřibalují a databázová schémata se spravují nativními migracemi. Verzované názvy runtime CSS/JS se již nepovolují.

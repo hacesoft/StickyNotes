@@ -4,7 +4,7 @@
 
 **Žluté lístečky (Sticky Notes)** umožňují vytvářet barevné poznámky a jednoduché úkoly přímo v Nextcloudu. Poznámky můžete třídit do kategorií, sdílet s uživateli nebo skupinami, přiřazovat jako úkoly a zobrazovat na nástěnce Nextcloudu.
 
-**Přístup a viditelnost (2.0.26):** správce v předposlední záložce Nastavení řídí viditelnost Widgetu, Rozložení a Oznámení (samostatně Nextcloud/ntfy). Přepínač Omezit O aplikaci na správce zapisuje pouze `hc_stickynotes/core_about_visibility`; Core 0.20.9 zajišťuje plné a omezené zobrazení. Osobní preference ani oznámení se tím nemažou. Podrobnosti: [Nastavení](docs/cz/SETTINGS_CZ.md).
+**Přístup a viditelnost:** správce v předposlední záložce Nastavení řídí viditelnost Widgetu, Rozložení a Oznámení (samostatně Nextcloud/ntfy). Přepínač Omezit O aplikaci na správce zapisuje pouze `hc_stickynotes/core_about_visibility`; Core 0.20.9 zajišťuje plné a omezené zobrazení. Osobní preference ani oznámení se tím nemažou. Podrobnosti: [Nastavení](docs/cz/SETTINGS_CZ.md).
 
 ## Co aplikace umí
 
@@ -24,7 +24,7 @@ Na počítači se levý panel otevírá a zavírá bočním ouškem; v otevřen�
 
 ## Snímky obrazovky
 
-Snímky obrazovky jsou dostupné samostatně na GitHubu; **nejsou přibalené k aplikaci ani ke zdrojovému ZIPu pro Publisher**.
+Snímky obrazovky jsou dostupné samostatně na GitHubu; **nejsou přibalené do instalace ani do vývojového projektového ZIPu**.
 
 ![Přehled Žlutých lístečků](https://raw.githubusercontent.com/hacesoft/nextcloud-stickynotes/main/screenshot/01.png)
 
@@ -47,26 +47,14 @@ Na GitHubu jsou zdrojové kódy. Skript `sudo sh install.sh` slouží **výhradn
 - [Instalace](docs/cz/INSTALL_CZ.md) · [Aktualizace](docs/cz/UPDATE_CZ.md)
 - [Veškerá dokumentace](docs/cz/README_CZ.md) · [Dokumentace pro vývojáře](docs/cz/DEVELOPMENT_CZ.md)
 
-**Předání verzovaných JS/CSS:** [Správa frontendových souborů a odstranění starých verzí](docs/cz/SPRAVA_FRONTEND_ASSETU_CZ.md).
+**Správa CSS/JS se stálými názvy:** [Správa frontendových souborů a odstranění starých verzí](docs/cz/SPRAVA_FRONTEND_ASSETU_CZ.md).
 
 ## Projekt
 
 [Nextcloud App Store](https://apps.nextcloud.com/apps/hc_stickynotes) · [Historie změn](CHANGELOG.cs.md) · [Nahlásit chybu](https://github.com/hacesoft/StickyNotes/issues) · [Licence (AGPL-3.0-or-later)](LICENSE)
 
-Levý panel používá dvě nezávislé rozbalovací skupiny **Kategorie** a **Filtry**; tlačítko Nový lísteček se přizpůsobí šířce panelu. Na počítači lze panel zasunout a vysunout a v otevřeném stavu je samostatně posouvatelný; na dotykových zařízeních je výsuvný.
+## Aktuální chování (2.0.33)
 
+Levý panel lze na počítači zasouvat; na dotykových zařízeních funguje jako výsuvná nabídka. Správcovská karta **Přístup a viditelnost** nastavuje dostupnost karet a nezávislé omezení About pouze pro Sticky Notes (`core_about_visibility`); plnou nebo omezenou kartu vykresluje Core 0.20.9+ v Nastavení aplikace.
 
-### Rozložení a About (2.0.21)
-
-Na desktopu lze levý panel zasunout pomocí ouška na jeho okraji a kdykoliv znovu vysunout. Nastavení si pamatuje každý účet Nextcloudu samostatně. Na mobilu/tabletu zůstává výsuvná karta. Tlačítko **Nový lísteček** se vejde do šířky panelu. Záložku **O aplikaci** v nastavení vykresluje samotné Shared App Core v plné nebo omezené podobě; viditelnost, vydavatele i poděkování testerovi řídí Core.
-
-### Přístup k About a grafika (2.0.22)
-
-About se otevírá **pouze přes Nastavení aplikace → O aplikaci** – pro správce i běžné uživatele. Plnou nebo omezenou kartu vykresluje Shared App Core podle samostatného nastavení `hc_stickynotes/core_about_visibility` a serverových oprávnění. Duplicitní samostatná položka „O aplikaci“ v levém panelu již není. Logo Core si zachovává přiměřenou velikost a nepřebírá obecné CSS pro obrázky lístečků.
-
-- **Desktop 2.0.23:** statistiky Celkem, Aktivní a Dokončené jsou vpravo na řádku s názvem aplikace; verze se zobrazuje pod názvem. Mobilní a tabletové rozložení se nemění.
-
-
-Od verze 2.0.27 se čtyři databázové tabulky automaticky vytvářejí nativními migracemi Nextcloudu (App Store/OCC) a bezpečně ověřují bez mazání dat. Verze 2.0.28 opravuje vývojářský instalátor na instalacích NC35 bez příkazu `migrations:migrate`. 
-
-**Vývojářský instalátor 2.0.30:** Při aktualizaci existujícího checkoutu automaticky bezpečně přesune starší verzované CSS/JS soubory mimo `src/` do ignorované zálohy `.hc-asset-archives/`. Staré soubory nemaže. Viz [správa frontendových souborů](docs/cz/SPRAVA_FRONTEND_ASSETU_CZ.md).
+CSS a JavaScript používají stálé názvy (`style.css`, `app.js`, `dashboard.js`, `hc-core-guard.js`). Databázové schéma vytvářejí nativní migrace Nextcloudu. Na mobilu se nástěnka svisle posouvá tažením po ploše lístečku; úchop **⠿** slouží pouze ke změně pořadí při ručním řazení. Historie změn je v [changelogu](CHANGELOG.cs.md).

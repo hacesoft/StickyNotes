@@ -22,4 +22,4 @@ Welcome to the documentation of **Hacesoft Sticky Notes** for Nextcloud. Start w
 
 ## Images and releases
 
-Screenshots are hosted separately at the [GitHub `screenshot/` directory](https://github.com/hacesoft/StickyNotes/tree/main/screenshot), linked from the READMEs and App Store metadata. They are **not included in source or runtime ZIP/TAR.GZ packages**. The app icon `src/img/app.svg` is a mandatory runtime asset and remains included.
+The README and App Store metadata reference three **external** screenshot URLs under `hacesoft/nextcloud-stickynotes`. They are not bundled in the source or runtime ZIP/TAR.GZ archives. These URLs should be verified before an App Store metadata update; no image files are added to the release archives. The app icon `src/img/app.svg` is a mandatory runtime asset and remains included.

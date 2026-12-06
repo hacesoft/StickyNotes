@@ -232,7 +232,7 @@ Formátované poznámky sa naďalej ukladajú ako HTML; migrácia na editor Mark
 - Встановлений та увімкнений [HC Shared App Core](https://github.com/hacesoft/core) версії 0.20.9 або новішої.
 
 Форматовані нотатки й надалі зберігаються як HTML; переходу на редактор Markdown у Core не було.]]></description>
-    <version>2.0.30</version>
+    <version>2.0.33</version>
     <licence>AGPL-3.0-or-later</licence>
     <author homepage="https://github.com/hacesoft">hacesoft</author>
     <namespace>HcStickyNotes</namespace>

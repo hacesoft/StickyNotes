@@ -1,3 +1,4 @@
+/* 2026-12-03 / 2.0.31: stable CSS filename; native Nextcloud cache invalidation. Existing styles unchanged. */
 #hc-stickynotes-app{max-width:1500px;margin:0 auto;padding:28px}.sn-toolbar,.sn-toolbar-actions,.sn-title-row,.sn-filters,.sn-category-filters,.sn-row,.sn-card-head,.sn-actions,.sn-dialog-actions,.sn-dialog-title,.sn-section-head,.sn-category-row,.sn-inline-actions{display:flex;align-items:center;gap:10px}.sn-toolbar,.sn-dialog-title,.sn-section-head,.sn-category-row{justify-content:space-between}.sn-title-row h2{margin:0}.sn-icon-button{min-width:42px}.sn-category-filters,.sn-filters{margin:14px 0;flex-wrap:wrap}.sn-category-filters button.active,.sn-filters button.active{font-weight:700;background:var(--color-primary-element-light)}.sn-category-filters i,.sn-category-row i,.sn-category-label i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.sn-filters input{margin-left:auto;min-width:240px}.sn-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;align-items:start}.sn-card{--sn-base:#fff59d;--sn-marker:#4f86f7;--sn-marker-size:7px;position:relative;overflow:hidden;min-height:220px;padding:18px;background:var(--sn-base);color:#26220f;border:2px solid transparent;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.18);transform:rotate(-.2deg)}.sn-card:nth-child(even){transform:rotate(.25deg)}.sn-card-head{justify-content:space-between;font-size:1.08em}.sn-content{margin:14px 0 50px;line-height:1.45}.sn-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:.82em;opacity:.72}.sn-actions{position:absolute;right:9px;bottom:9px}.sn-actions button{min-width:32px;padding:4px}.sn-done{opacity:.55}.sn-category-label{font-size:.78em;margin-top:7px;opacity:.72}.sn-marker-header{padding-top:calc(18px + var(--sn-marker-size))}.sn-marker-header:before{content:"";position:absolute;left:0;right:0;top:0;height:var(--sn-marker-size);background:var(--sn-marker)}.sn-marker-left{border-left:var(--sn-marker-size) solid var(--sn-marker)}.sn-marker-border{border-color:var(--sn-marker);border-width:var(--sn-marker-size)}.sn-marker-corner:before{content:"";position:absolute;right:0;top:0;width:0;height:0;border-left:28px solid transparent;border-top:28px solid var(--sn-marker)}.sn-marker-badge:before{content:"";position:absolute;right:13px;top:13px;width:15px;height:15px;border-radius:50%;background:var(--sn-marker)}.sn-empty{text-align:center;padding:70px 20px;opacity:.6}
 .sn-dialog{box-sizing:border-box;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;margin:auto;padding:22px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-main-background);color:var(--color-main-text);box-shadow:0 12px 40px rgba(0,0,0,.35)}.sn-dialog::backdrop{background:rgba(0,0,0,.48)}.sn-dialog-title{font-size:1.2rem;margin-bottom:18px}.sn-dialog-close{font-size:1.35rem;min-width:38px}.sn-dialog label,.sn-settings-panel label{display:flex;flex-direction:column;gap:5px}.sn-dialog input,.sn-dialog textarea,.sn-dialog select,.sn-settings-panel input,.sn-settings-panel select{box-sizing:border-box;width:100%}.sn-dialog input[type=color],.sn-settings-panel input[type=color]{width:72px;height:42px;padding:2px}.sn-row>*{flex:1}.sn-dialog-actions,.sn-inline-actions{justify-content:flex-end;margin-top:18px}.sn-note-paper{background:#fff59d;color:#26220f;padding:22px;min-height:300px;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.2);margin-bottom:18px}.sn-note-title,.sn-note-content{background:transparent!important;color:#26220f!important;border:0!important;box-shadow:none!important;outline:0!important}.sn-note-title{font-size:1.35rem;font-weight:700;margin-bottom:10px}.sn-note-content{resize:vertical;font-size:1.05rem;line-height:1.5;min-height:210px}.sn-note-title::placeholder,.sn-note-content::placeholder{color:rgba(38,34,15,.55)}
 .sn-overlay[hidden]{display:none!important}.sn-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.48)}.sn-settings-panel{box-sizing:border-box;width:min(820px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;padding:22px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-main-background);color:var(--color-main-text);box-shadow:0 12px 40px rgba(0,0,0,.35)}.sn-settings-section{padding:6px 0 20px}.sn-settings-section+.sn-settings-section{border-top:1px solid var(--color-border);padding-top:20px}.sn-settings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.sn-style-preview{width:240px;min-height:110px;margin-top:18px;padding:16px;background:#fff59d;color:#26220f;border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.15)}.sn-preview-title{font-weight:700;margin-bottom:8px}.sn-category-editor{margin:12px 0 16px;padding:14px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-background-hover)}.sn-category-editor[hidden]{display:none!important}.sn-checkbox-label{display:block!important;margin-top:10px}.sn-category-row{padding:9px 2px;border-bottom:1px solid var(--color-border)}.sn-share-results{max-height:220px;overflow:auto}.sn-share-results button{display:block;width:100%;text-align:left}.sn-share-chip{padding:7px;margin:5px 0;background:var(--color-background-hover);border-radius:6px}.sn-widget{padding:8px}.sn-widget-note{display:block;margin:6px 0;padding:9px 11px;border-radius:4px;color:#26220f!important;background:#fff59d;border-top:6px solid var(--sn-marker,#4f86f7)}.sn-widget-note strong,.sn-widget-note span{display:block}.sn-widget-note span{font-size:.85em;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sn-widget-new{display:block;text-align:center;margin-top:10px}.icon-sticky-notes{background-image:url('../img/app.svg')!important;background-size:20px}@media(max-width:760px){#hc-stickynotes-app{padding:14px}.sn-row{flex-direction:column;align-items:stretch}.sn-settings-grid{grid-template-columns:1fr}.sn-filters input{margin-left:0;width:100%}.sn-dialog,.sn-settings-panel{width:calc(100vw - 16px);max-height:calc(100vh - 16px);padding:16px}.sn-overlay{padding:8px}}
@@ -1976,3 +1977,103 @@ body > .sn-cat-name-suggestions .sn-cat-name-option:hover,body > .sn-cat-name-su
 #hc-stickynotes-app .sn-notification-events-card[hidden]{display:none!important}
 #hc-stickynotes-app .sn-settings-tabs button[hidden],
 #hc-stickynotes-app .sn-settings-tab-panel[hidden]{display:none!important}
+
+/* 2026-12-05 / 2.0.32: Mobile drag grip (manual note order only).
+ * Only the grip blocks touch scrolling; the remaining sticky note scrolls normally.
+ * Hungarian CSS names: sn-touch-* denote touch-specific visual states.
+ */
+#hc-stickynotes-app .sn-card .sn-touch-reorder-handle{display:none!important}
+#hc-stickynotes-app #sn-app-shell.sn-drawer-mode .sn-card .sn-touch-reorder-handle{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    flex:0 0 42px!important;min-width:42px!important;width:42px!important;height:42px!important;
+    padding:0!important;margin:0 0 0 auto!important;border:1px solid rgba(0,0,0,.2)!important;
+    border-radius:8px!important;background:rgba(255,255,255,.36)!important;color:inherit!important;
+    font-size:26px!important;line-height:1!important;touch-action:none!important;
+    -webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;
+    cursor:grab!important;
+}
+#hc-stickynotes-app #sn-app-shell.sn-drawer-mode .sn-card-head>strong{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+#hc-stickynotes-app #sn-app-shell.sn-drawer-mode .sn-card[draggable=true]{cursor:default}
+#hc-stickynotes-app .sn-card.sn-touch-dragging{
+    z-index:100!important;opacity:.92!important;transition:none!important;
+    box-shadow:0 14px 28px rgba(0,0,0,.32)!important;
+}
+#hc-stickynotes-app .sn-card.sn-touch-drop-target{
+    outline:3px dashed var(--color-primary-element,#3476c6)!important;
+    outline-offset:3px!important;
+}
+
+
+/* 2026-12-06 / 2.0.33 — scroll the NOTE BOARD, not the notes themselves.
+ * Regression: on a coarse-pointer phone the first 1.5 cards were visible, but
+ * vertical swipes could not reach later cards. The old .sn-drawer-mode rules
+ * changed the Core flex workspace to display:block/overflow:visible while the
+ * Nextcloud app viewport and Core content remained height-constrained.
+ * Recreate a min-height:0 flex chain and make the sole scroll host explicit.
+ * Hungarian CSS variable notation: --sn-* are app-scoped presentation tokens.
+ * Desktop Core layout and the fixed overlay menu remain unchanged.
+ */
+#hc-stickynotes-app.sn-touch-scroll-mode {
+    height:calc(100dvh - var(--header-height,50px))!important;
+    max-height:calc(100dvh - var(--header-height,50px))!important;
+    min-height:0!important;
+    overflow:hidden!important;
+}
+#hc-stickynotes-app.sn-touch-scroll-mode > #sn-app-shell.sn-drawer-mode {
+    display:flex!important;
+    flex-direction:column!important;
+    height:100%!important;
+    max-height:100%!important;
+    min-height:0!important;
+    overflow:hidden!important;
+}
+#hc-stickynotes-app.sn-touch-scroll-mode > #sn-app-shell.sn-drawer-mode > .sn-toolbar {
+    flex:0 0 auto!important;
+}
+#hc-stickynotes-app.sn-touch-scroll-mode #sn-app-shell.sn-drawer-mode .sn-workspace {
+    display:flex!important;
+    flex:1 1 0%!important;
+    flex-direction:column!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:100%!important;
+    overflow:hidden!important;
+}
+#hc-stickynotes-app.sn-touch-scroll-mode #sn-app-shell.sn-drawer-mode .sn-workspace > .hc-shared-app-core-layout__content {
+    display:flex!important;
+    flex:1 1 0%!important;
+    flex-direction:column!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    overflow:hidden!important;
+}
+#hc-stickynotes-app.sn-touch-scroll-mode #sn-app-shell.sn-drawer-mode .sn-workspace > .hc-shared-app-core-layout__content > * {
+    display:flex!important;
+    flex:1 1 0%!important;
+    flex-direction:column!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    overflow:hidden!important;
+}
+#hc-stickynotes-app.sn-touch-scroll-mode #sn-app-shell.sn-drawer-mode .sn-main-scroll {
+    display:block!important;
+    flex:1 1 0%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y!important;
+}
+#hc-stickynotes-app.sn-touch-scroll-mode #sn-app-shell.sn-drawer-mode .sn-board,
+#hc-stickynotes-app.sn-touch-scroll-mode #sn-app-shell.sn-drawer-mode .sn-card {
+    touch-action:pan-y!important;
+}
+/* Keep the explicit reordering grip separate from vertical page scrolling. */
+#hc-stickynotes-app.sn-touch-scroll-mode #sn-app-shell.sn-drawer-mode .sn-touch-reorder-handle {
+    touch-action:none!important;
+}

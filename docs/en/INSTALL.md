@@ -1,6 +1,6 @@
 [🇨🇿 Česky](../cz/INSTALL_CZ.md) | [🇬🇧 **English**](INSTALL.md)
 
-# Installing Sticky Notes 2.0.29
+# Installing Sticky Notes – version 2.0.33
 
 ## Recommended: install the signed App Store release
 
@@ -20,7 +20,7 @@ The following procedure is **not intended for ordinary Nextcloud administrators*
 
 1. Back up database and runtime files as a recoverable set. Do not delete existing `stickynotes_*` or `hc_stickynotes_*` tables.
 2. Review `install.sh` and its helper scripts, container assumptions and the existing Core installation. Confirm that this particular Nextcloud environment matches the script.
-3. Extract the `-full-source.zip` developer source package outside `custom_apps/`, then from the project root run:
+3. Extract the development project archive `hc_stickynotes-2.0.33-RAW-SOURCE.zip` outside `custom_apps/`. This archive is an unverified development input, **not** a public GitHub release. Then run from the project root:
 
 ```sh
 sudo sh install.sh
@@ -28,7 +28,7 @@ sudo sh install.sh
 
 The script checks Core, validates staged PHP, retains previous application code backups, deploys to Nextcloud web and possibly cron containers and checks schema state. It does not migrate legacy `stickynotes_*` rows into `hc_stickynotes_*` tables. If older data may exist and a required target table is missing, it stops to avoid hiding lost data. [Recovery procedure](INSTALLER_RECOVERY.md).
 
-For runtime ZIP/TAR.GZ archives, the top-level directory is `hc_stickynotes/`. These are **unsigned build inputs**, not end-user packages. They must pass the maintainer's release checks and signing before official distribution. `sh build-release.sh` creates one source ZIP for Publisher and the internal unsigned runtime ZIP/TAR.GZ; Publisher verifies and signs the final release.
+Locally generated runtime ZIP/TAR.GZ archives contain a top-level `hc_stickynotes/` directory and are **unsigned build outputs**, not end-user packages. The `build-release.sh` helper also creates an unverified local source projection named `-full-source.zip` for build-system compatibility. **Do not publish or submit that local projection as an approved source release.** Only a successfully verified release process may publish its own `-full-source.zip` output.
 
 `sudo sh uninstall.sh` is likewise a **developer-only Docker script**. Read its options carefully; the default path removes application code and the application's registered background job while retaining database rows. For normal App Store installations use Nextcloud's Apps management interface instead, following its uninstall warnings.
 

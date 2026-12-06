@@ -5,6 +5,7 @@ set -eu
 # Pruvodce nevyzaduje bash: instalace funguje pres `sudo sh install.sh`.
 # Hungarian notation for newly added shell locals: s=string, p=path; existing
 # uppercase shell variables are retained for stable deployment compatibility.
+# History: 2.0.31 (2026-12-03) - static asset filenames, one-time archival, strict current assets in source/stage/deployment.
 # History: 2.0.30 (2026-12-02) - archive historical local CSS/JS automatically before source checks and staging.
 # History: 2.0.29 (2026-12-02) - source and deployed CSS/JS version consistency.
 HC_STEP_NO=0
@@ -202,13 +203,13 @@ say "Install previous version: ${INSTALLED_VERSION:-nová instalace}"
 sAssetArchiveReport="$(sh "$PROJECT_DIR/scripts/archive-versioned-assets.sh" "$PROJECT_DIR")" || die "Frontend asset archive/preflight failed; source remains safe."
 say "$sAssetArchiveReport"
 # Verify the final current source selection after archive.
-for sExpected in "css/style-$SOURCE_VERSION.css" "js/app-$SOURCE_VERSION.js" "js/dashboard-$SOURCE_VERSION.js" "js/hc-core-guard-$SOURCE_VERSION.js"; do
+for sExpected in "css/style.css" "js/app.js" "js/dashboard.js" "js/hc-core-guard.js"; do
     [ -f "$APP_DIR/$sExpected" ] || die "Missing release frontend asset: $sExpected"
 done
 for pAsset in "$APP_DIR/css/"*.css "$APP_DIR/js/"*.js; do
     [ -f "$pAsset" ] || continue
     case "$pAsset" in
-        "$APP_DIR/css/style-$SOURCE_VERSION.css"|"$APP_DIR/js/app-$SOURCE_VERSION.js"|"$APP_DIR/js/dashboard-$SOURCE_VERSION.js"|"$APP_DIR/js/hc-core-guard-$SOURCE_VERSION.js") ;;
+        "$APP_DIR/css/style.css"|"$APP_DIR/js/app.js"|"$APP_DIR/js/dashboard.js"|"$APP_DIR/js/hc-core-guard.js") ;;
         *) die "Unexpected JS/CSS source asset: $pAsset" ;;
     esac
 done
@@ -272,7 +273,7 @@ for item in $RUNTIME_ITEMS; do cp -R "$APP_DIR/$item" "$STAGE/"; done
 for pAsset in "$STAGE/css/"*.css "$STAGE/js/"*.js; do
     [ -f "$pAsset" ] || continue
     case "$pAsset" in
-        "$STAGE/css/style-$SOURCE_VERSION.css"|"$STAGE/js/app-$SOURCE_VERSION.js"|"$STAGE/js/dashboard-$SOURCE_VERSION.js"|"$STAGE/js/hc-core-guard-$SOURCE_VERSION.js") ;;
+        "$STAGE/css/style.css"|"$STAGE/js/app.js"|"$STAGE/js/dashboard.js"|"$STAGE/js/hc-core-guard.js") ;;
         *) die "Unsafe old/unexpected CSS/JS in isolated installation stage: $pAsset" ;;
     esac
 done
@@ -448,24 +449,23 @@ fi
 
 hc_step_ok
 hc_step_begin "Zaverecna kontrola a souhrn"
-# Staged replacement must leave only the four current frontend files.
+# Staged replacement must leave only four stable-name frontend files.
 # Verify on the installed tree, not just in the source ZIP.
 docker exec "$WEB_CONTAINER" sh -c '
 set -eu
 pRoot="$1"
-sVersion="$2"
-for sExpected in "css/style-$sVersion.css" "js/app-$sVersion.js" "js/dashboard-$sVersion.js" "js/hc-core-guard-$sVersion.js"; do
+for sExpected in "css/style.css" "js/app.js" "js/dashboard.js" "js/hc-core-guard.js"; do
     [ -f "$pRoot/$sExpected" ] || exit 1
 done
 for pAsset in "$pRoot/css/"*.css "$pRoot/js/"*.js; do
     [ -f "$pAsset" ] || continue
     case "$pAsset" in
-        "$pRoot/css/style-$sVersion.css"|"$pRoot/js/app-$sVersion.js"|"$pRoot/js/dashboard-$sVersion.js"|"$pRoot/js/hc-core-guard-$sVersion.js") ;;
+        "$pRoot/css/style.css"|"$pRoot/js/app.js"|"$pRoot/js/dashboard.js"|"$pRoot/js/hc-core-guard.js") ;;
         *) echo "Stale deployed asset: $pAsset" >&2; exit 1 ;;
     esac
 done
-' sh "$TARGET_DIR" "$SOURCE_VERSION" || die "Installed CSS/JS contains obsolete assets; code rollback will be attempted."
-say "PASS: Installed CSS/JS contain only the current release assets."
+' sh "$TARGET_DIR" || die "Installed CSS/JS contains obsolete assets; code rollback will be attempted."
+say "PASS: Installed CSS/JS contain exactly four fixed-name release assets."
 # Zálohy kódu ponechat mimo custom_apps pro případnou obnovu.
 
 say "Checking application state..."

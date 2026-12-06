@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.0.33 — 2026-12-06
+
+- Fixed **vertical scrolling of the entire sticky note board on touch phones and tablets**. Version 2.0.32 addressed note reordering, not the inability to reach the notes below the first visible card.
+- Restored a bounded flex height chain between Core layout, workspace, content and the single board scroll area (`min-height:0`, `overflow-y:auto`, `touch-action:pan-y`). The category/filter drawer keeps its independent overlay scrolling.
+- Swipe anywhere on note paper outside the ⠿ reorder grip to scroll normally. Desktop layout, notes, data, permissions, Core and the 11 language catalogs remain unchanged. Stable CSS/JS names are retained.
+
+## 2.0.32 — 2026-12-05
+
+- Fixed manual sticky-note reordering on touch phones and tablets. Native desktop HTML drag-and-drop is complemented with a visible ⠿ touch grip in the note heading, shown only in Manual order on a touch layout.
+- Touch reordering persists through the same `noteOrder` setting and `/api/layout` as the desktop. It keeps pinned notes in their group, auto-scrolls near viewport edges, and restores previous order if saving fails.
+- Vertical scrolling outside the grip, note actions, sharing, contents, desktop drag and drop, database, permissions, Core and migrations are unchanged.
+- Stable CSS/JS filenames remain in use. The grip accessibility label is localized for all 11 supported languages.
+
+
+## 2.0.31 — 2026-12-03
+
+- Adopted the HaCeSOFT permanent frontend filename standard: `style.css`, `app.js`, `dashboard.js`, and `hc-core-guard.js` stay unchanged between releases. Updated PHP templates, page controller, Dashboard widget, developer installer, and release scripts together.
+- Native Nextcloud asset loading supplies caching for CSS, Dashboard JS and the Core Guard. Dynamic loading of `app.js` retains the explicit `?v=<installed app version>` query in Core Guard; no new cache workaround was introduced.
+- Developer installer and release builder now archive **only recognized historical version-suffixed CSS/JS files** outside `src/`, after verifying the four stable files and active PHP references. Unknown files or symlinks block deployment. Source, staged installation, GitHub ZIP and unsigned runtime ZIP/TAR.GZ must each contain exactly the four fixed-name assets.
+- Existing notes, categories, sharing, database schema/migrations, security policy, Core integration and all 11 translations are unchanged. Screenshot binaries stay external to every archive and the original SVG icon is preserved.
+- Updated Czech/English developer documentation and frontend asset migration guide. For GitHub checkouts, stage deletion of obsolete tracked versioned files in the release commit.
+
+
 ## 2.0.30 — 2026-12-02
 
 - Fixed the developer installer rejecting overlaid development checkouts containing historical CSS/JS filenames during step 05/19. A two-pass safety check now archives only recognized obsolete versioned frontend assets into `.hc-asset-archives/` outside `src/` before deployment, without deleting their contents.

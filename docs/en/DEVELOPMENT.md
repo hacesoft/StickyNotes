@@ -10,17 +10,17 @@ This repository includes complete application source. It is **not** itself an of
 | `docs/` | Public Czech/English instructions |
 | `install.sh`, `uninstall.sh` | Developer-only Docker deployment/recovery and removal |
 | `scripts/` | Helpers required by those Docker scripts |
-| `build-release.sh` | Creates unsigned archives for later Publisher verification/signing |
+| `build-release.sh` | Builds unsigned artifacts and checks their content; not an approval or a signature |
 | `release/` | Local generated archives, excluded from Git |
 
-**Developer build:** Run `sh build-release.sh` from the project root. The script reads the canonical version and app ID from `src/appinfo/info.xml` and creates one **public input** `release/hc_stickynotes-2.0.30-full-source.zip` for Hacesoft Publisher plus two **internal unsigned** runtime outputs (`.zip` and `.tar.gz`). Publisher verifies and signs the runtime after CP21/HDS tests. Public screenshots live only in the GitHub `screenshot/` directory and are not part of either source or runtime archives.
+**Development handoff:** Supply exactly one complete, unverified project archive named `hc_stickynotes-2.0.33-RAW-SOURCE.zip`, with one project-root directory. Its app ID and version must agree with `src/appinfo/info.xml`. This RAW archive is **only a development input**, never a GitHub source release. For local build checks, `sh build-release.sh` generates unsigned artifacts in ignored `release/`, including a locally generated `-full-source.zip` projection. That projection is **not approved for direct publication**; only the separately verified release-system export can be published as `-full-source.zip`. Screenshot images are hosted separately and are not packaged here.
 
-**Important:** ZIP and TAR.GZ produced by this script are **not code-signed**. For an official Nextcloud App Store release, the maintainer must first pass Hacesoft Publisher CP21 and HDS 1.2.1, sign the *exact final runtime package* with the private key and certificate, and register/publish its signed archive using the Nextcloud App Store process. The process has two distinct signing stages: Nextcloud app integrity signing adds `appinfo/signature.json` to the runtime tree; the final `.tar.gz` is then signed with SHA-512 for the App Store release record. Changing files or archive bytes after the relevant signature invalidates it. Keep the **private `.key`** secret. A `.csr` and issued `.crt` are public certificate materials used for registration, but none of these certificate files, private audit reports or deployment logs belong inside the GitHub application-source ZIP.
+**Release separation:** Local build archives are not signed, verified public releases. The maintainer verifies the exact source and runtime contents, signs the final installation archive, and publishes only the approved export. Never commit or distribute private signing keys, certificates, diagnostic logs, internal audit reports or generated build folders. Changing a signed installation package invalidates its integrity signature.
 
-**Docker developer deployment:** Only if the local layout is compatible and you have backups, run `sudo sh install.sh`. It is a privileged deployment script, not the recommended method for users. See [installation guide](INSTALL.md) and [recovery](INSTALLER_RECOVERY.md). The public source contains no private HDS/CP21 evidence or internal tests: those are retained separately by the release maintainer.
+**Docker developer deployment:** Only if the local layout is compatible and you have backups, run `sudo sh install.sh`. It is a privileged deployment script, not the recommended method for users. See [installation guide](INSTALL.md) and [recovery](INSTALLER_RECOVERY.md). Private release evidence and local diagnostic data are kept outside the public source tree.
 
 [Official Nextcloud App Store developer guide](https://nextcloudappstore.readthedocs.io/en/latest/developer.html) · [Main README](../../README.md)
 
-## Verzované soubory / Versioned assets
+## Stable CSS/JS filenames
 
-[CSS/JS asset lifecycle](FRONTEND_ASSETS.md) – při každém vydání zůstává jediná verze souborů a historické soubory se odstraňují z Git repozitáře.
+[CSS/JS asset lifecycle](FRONTEND_ASSETS.md) – since 2.0.31, frontend filenames stay constant and their contents are replaced on update. Recognized obsolete version-suffixed files are archived safely in developer checkouts; tracked historical files should also be deleted from the Git repository in the corresponding commit.

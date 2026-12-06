@@ -2,6 +2,7 @@
 /**
  * Hacesoft Sticky Notes — Nextcloud 35 page controller.
  * Historie změn:
+ * 2026-12-03 / 2.0.31: stable app.js URL; Core Guard adds the installed app version as ?v=.
  * 2026-11-27 / 2.0.15: oprava DI OCP\App\IAppManager (původní OCP\IAppManager neexistuje).
  * Legenda maďarské notace: o = objekt/služba, s = řetězec, a = asociativní pole.
  */
@@ -56,7 +57,7 @@ final class PageController extends Controller {
             'coreStatusUrl' => $this->oUrlGenerator->linkTo('', 'index.php/apps/hc_shared_app_core/api/v1/status'),
             'coreStyleUrl' => $this->oUrlGenerator->linkTo('hc_shared_app_core', 'css/workspace.css'),
             'coreScriptUrl' => $this->oUrlGenerator->linkTo('hc_shared_app_core', 'js/hc_shared_app_core.js'),
-            'appScriptUrl' => $this->oUrlGenerator->linkTo(Application::APP_ID, 'js/app-2.0.30.js'),
+            'appScriptUrl' => $this->oUrlGenerator->linkTo(Application::APP_ID, 'js/app.js'),
             'appShellUrl' => $this->oUrlGenerator->linkToRoute('hc_stickynotes.page.shell'),
         ]);
     }

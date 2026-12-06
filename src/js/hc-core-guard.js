@@ -1,5 +1,7 @@
 /*
  * Hacesoft Sticky Notes – nezávislý zavaděč Shared App Core.
+ * 2026-12-03 / 2.0.31: stable guard JS filename; dynamic app.js keeps ?v=app version.
+ * Hungarian notation for existing locals: config=object, url=string, version=string.
  * Záměrně není závislý na Core JavaScriptu; kontroluje jej před načtením aplikace.
  * Texty chyb využívají překlady Nextcloudu a žádný uživatelský obsah nepřevádějí na HTML.
  */

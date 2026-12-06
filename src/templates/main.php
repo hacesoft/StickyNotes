@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use OCP\Util;
 
+// 2026-12-03 / 2.0.31: fixed Core Guard and CSS resource names; NC manages native cache keys.
+
 // Záměrně pouze nezávislý Guard. Core ani hlavní bundle se zde nenačítají.
-Util::addScript('hc_stickynotes', 'hc-core-guard-2.0.30');
-Util::addStyle('hc_stickynotes', 'style-2.0.30');
+Util::addScript('hc_stickynotes', 'hc-core-guard');
+Util::addStyle('hc_stickynotes', 'style');
 ?>
 <div
     id="hc-stickynotes-app"

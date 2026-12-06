@@ -1,6 +1,6 @@
 [🇨🇿 **Česky**](INSTALL_CZ.md) | [🇬🇧 English](../en/INSTALL.md)
 
-# Instalace Žlutých lístečků 2.0.29
+# Instalace Žlutých lístečků – verze 2.0.33
 
 ## Doporučeno: podepsané vydání z Nextcloud App Store
 
@@ -20,7 +20,7 @@ Následující postup **není určen běžným správcům Nextcloudu**, funguje 
 
 1. Vytvořte společnou obnovitelnou zálohu databáze a runtime souborů. Nemažte existující tabulky `stickynotes_*` ani `hc_stickynotes_*`.
 2. Prostudujte `install.sh`, pomocné skripty, očekávané kontejnery a instalaci Core. Ověřte, že nasazení odpovídá konkrétnímu instalátoru.
-3. Rozbalte vývojářský archiv `-full-source.zip` **mimo** `custom_apps/` a z kořene projektu spusťte:
+3. Rozbalte vývojový projektový archiv `hc_stickynotes-2.0.33-RAW-SOURCE.zip` **mimo** `custom_apps/`. Jde o neověřený vývojový vstup, **nikoli** veřejné vydání pro GitHub. Z kořene projektu pak spusťte:
 
 ```sh
 sudo sh install.sh
@@ -28,7 +28,7 @@ sudo sh install.sh
 
 Instalátor ověřuje Core a syntaxi PHP, zálohuje předchozí kód, nasazuje aplikaci do webového a případně cron kontejneru a kontroluje stav databázového schématu. Nemigruje řádky ze starých tabulek `stickynotes_*` do `hc_stickynotes_*`. Při chybějící cílové tabulce a možných starých datech instalaci zastaví. [Obnova po přerušené instalaci](OPRAVA_INSTALACE.md).
 
-Samostatné runtime ZIP/TAR.GZ obsahují kořenový adresář `hc_stickynotes/`. Jsou to **nepodepsané sestavovací výstupy**, nikoli instalační balíčky pro koncové uživatele. Před oficiálním vydáním musí projít kontrolami Publisheru a podpisem. `sh build-release.sh` vytváří jediný **vstupní** zdrojový ZIP pro Publisher a interní nepodepsané runtime ZIP/TAR.GZ; Publisher runtime zkontroluje a podepíše.
+Lokálně sestavené runtime ZIP/TAR.GZ obsahují kořenový adresář `hc_stickynotes/` a jsou **nepodepsané sestavovací výstupy**, nikoli instalační balíčky pro koncové uživatele. Pomocný `build-release.sh` kvůli kompatibilitě se sestavovacím procesem vytváří i lokální **neověřenou** projekci `-full-source.zip`. **Tento lokální soubor se nesmí předávat jako schválené vydání ani nahrávat přímo na GitHub.** Veřejný `-full-source.zip` smí pocházet až z úspěšně ověřeného vydání.
 
 Také `sudo sh uninstall.sh` je **vývojářský skript pro Docker**. Před použitím prostudujte volby; výchozí cesta odstraňuje kód a registrovanou úlohu aplikace, ale ponechává databázové záznamy. U běžné instalace z App Store používejte správu **Aplikace** a respektujte její upozornění při odinstalaci.
 

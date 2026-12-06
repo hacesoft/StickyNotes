@@ -2,12 +2,15 @@
 'use strict';
 /*
  * HC Sticky Notes app shell.
+ * 2026-12-06 / 2.0.33: restore vertical touch scrolling in the Core-hosted mobile note board; do not capture card swipes.
+ * 2026-12-05 / 2.0.32: touch/pen note reordering via dedicated grip, safe scrolling and shared layout persistence.
+ * 2026-12-03 / 2.0.31: stable app.js name, loaded with per-app version cache key via Guard.
  * 2026-12-02 / 2.0.29: Localized UI/API errors, translations and unchanged server diagnostic keys.
  * 2026-12-02 / 2.0.24: Admin-only security/visibility tab; use Core 0.20.9 per-app About settings, preserve personal notifications.
  * 2026-12-02 / 2.0.24: Restrict About independently through Sticky Notes app config and Core 0.20.9 policy refresh.
  * 2026-12-01 / 2.0.24: Remove redundant standalone About entry from sidebar;
  * retain the single Core-rendered About tab in application settings.
- * Hungarian notation: o=object/DOM, s=string, a=array, fn=function, b=boolean.
+ * Hungarian notation: o=object/DOM, s=string, a=array, fn=function, b=boolean, n=number, i=integer.
  * 2026-12-01 / 2.0.21: Core About mounted in settings tab like FamilyTree; no duplicate restricted HTML.
  * 2026-12-01 / 2.0.21: Desktop sidebar ear and separate server-side personal preference;
  * native New note button respects sidebar width without nested toolbar clipping.
@@ -87,6 +90,10 @@ const fnStickyNotesMount=(async()=>{
             const bTouchDrawer=oTouchQuery.matches;
             const bWasDrawer=oAppShell.classList.contains('sn-drawer-mode');
             oAppShell.classList.toggle('sn-drawer-mode',bTouchDrawer);
+            // 2.0.33: the Core layout has a bounded viewport. On coarse-pointer
+            // phones/tablets its board, not the document or individual cards,
+            // owns vertical touch scrolling. The root class scopes the CSS fix.
+            oRoot.classList.toggle('sn-touch-scroll-mode',bTouchDrawer);
             oAppShell.classList.toggle('sn-desktop-collapsed',!bTouchDrawer&&!bDesktopSidebarExpanded);
             if(!bTouchDrawer){
                 setFiltersOpen(false);
@@ -113,6 +120,7 @@ const fnStickyNotesMount=(async()=>{
         oTouchQuery.addEventListener?.('change',fnSyncDrawerMode);
         window.addEventListener('resize',fnSyncDrawerMode);
         oAppShell.fnDestroySidebar=()=>{
+            oRoot.classList.remove('sn-touch-scroll-mode');
             oDrawerResizeObserver?.disconnect();
             oTouchQuery.removeEventListener?.('change',fnSyncDrawerMode);
             window.removeEventListener('resize',fnSyncDrawerMode);
@@ -765,9 +773,9 @@ function render(){
         const paper=st.paperType||'plain';
         const effectiveBase=mode==='full'?mark:base;
         const textColor=contrastTextColor(effectiveBase);
-        return `<article class="sn-card sn-marker-${esc(mode)} sn-paper-${esc(paper)} ${n.completedAt?'sn-done':''}" style="--sn-base:${esc(base)};--sn-marker:${esc(mark)};--sn-text:${textColor};--sn-marker-size:${Number(settings.markerSize)||7}px;--sn-tilt:${settings.randomTilt===false?0:noteTilt(n.id)}deg" data-id="${n.id}" draggable="true">
+        return `<article class="sn-card sn-marker-${esc(mode)} sn-paper-${esc(paper)} ${n.completedAt?'sn-done':''}" style="--sn-base:${esc(base)};--sn-marker:${esc(mark)};--sn-text:${textColor};--sn-marker-size:${Number(settings.markerSize)||7}px;--sn-tilt:${settings.randomTilt===false?0:noteTilt(n.id)}deg" data-id="${n.id}" draggable="${settings.sortMode==='manual'}">
         ${settings.showCategories!==false&&c?`<div class="${mode==='header'?'sn-category-head':'sn-category-badge'}" style="--sn-category:${esc(c.color)}"><span>${esc(c.icon||"📝")}</span><strong>${esc(c.name)}</strong></div>`:''}
-        <div class="sn-card-head"><strong>${editorMap[String(n.id)]?.titleHtml||esc(n.title||t('hc_stickynotes','Untitled note'))}</strong>${n.priority==='important'?'<span>❗</span>':''}</div>
+        <div class="sn-card-head"><strong>${editorMap[String(n.id)]?.titleHtml||esc(n.title||t('hc_stickynotes','Untitled note'))}</strong>${n.priority==='important'?'<span>❗</span>':''}${settings.sortMode==='manual'?`<button class="sn-touch-reorder-handle" type="button" title="${esc(t('hc_stickynotes','Drag to reorder'))}" aria-label="${esc(t('hc_stickynotes','Drag to reorder'))}" draggable="false">⠿</button>`:''}</div>
         <div class="sn-content">${editorMap[String(n.id)]?.bodyHtml||esc(n.content).replace(/\n/g,'<br>')}</div>
         <div class="sn-card-footer"><div class="sn-card-info">${settings.showAssignees!==false&&(n.assignedUids||[n.assignedUid].filter(Boolean)).length?`<span class="sn-assignee-badge" title="${t('hc_stickynotes','Assigned to')}">👤 ${esc((n.assignedUids||[n.assignedUid]).filter(Boolean).join(', '))}</span>`:''}${settings.showDueDates!==false&&n.dueAt?`<span class="sn-due-badge" title="${t('hc_stickynotes','Due date')}">⏰ ${esc(dt(n.dueAt))}</span>`:''}</div><div class="sn-actions"><button type="button" data-act="pin" title="${pinnedIds().has(Number(n.id))?t('hc_stickynotes','Unpin'):t('hc_stickynotes','Pin')}">${pinnedIds().has(Number(n.id))?'📌':'📍'}</button>${n.canEdit?`<button type="button" data-act="complete" title="${n.completedAt?t('hc_stickynotes','Restore'):t('hc_stickynotes','Mark as done')}">${n.completedAt?'↩':'✓'}</button>`:''}${n.ownerUid===uid?`<button type="button" data-act="share" title="${t('hc_stickynotes','Share')}">↗</button>`:''}${n.canEdit?`<button type="button" data-act="edit" title="${t('hc_stickynotes','Edit')}">✎</button>`:''}${n.ownerUid===uid?'<button type="button" data-act="delete" title="'+t('hc_stickynotes','Delete')+'">🗑</button>':''}</div></div></article>`;
     }).join('');
@@ -1359,8 +1367,139 @@ $('sn-categories-list').addEventListener('keydown',handleCategoryRowKeydown);
 
 $('sn-categories-list').onclick=async e=>{const ed=e.target.closest('[data-cat-edit]'),del=e.target.closest('[data-cat-delete]');if(ed)openCategoryEditor(category(ed.dataset.catEdit));if(del&&await confirmAction(t('hc_stickynotes','Delete this category?'),t('hc_stickynotes','Delete category'))){try{await api(`/api/categories/${del.dataset.catDelete}`,{method:'DELETE'});await loadCategories();renderSettings();render()}catch(err){showError(err)}}};
 
+/*
+ * 2026-12-05 / 2.0.32: Pointer-based manual ordering for touch devices.
+ * The touch grip alone has touch-action:none; dragging the rest of a card
+ * never suppresses normal mobile vertical scrolling or note action buttons.
+ * Hungarian notation: o=DOM/object, s=string, a=array, n=number, i=integer,
+ * b=boolean, fn=function. Layout API and pin-group semantics match desktop DnD.
+ */
+let oTouchReorder=null;
+let bTouchReorderSaving=false;
+const oStickyBoard=$('sn-board');
+function fnTouchReorderScrollHost(){
+    let oParent=oStickyBoard.parentElement;
+    while(oParent&&oParent!==document.body){
+        const sOverflow=getComputedStyle(oParent).overflowY;
+        if(/auto|scroll/.test(sOverflow)&&oParent.scrollHeight>oParent.clientHeight+2)return oParent;
+        oParent=oParent.parentElement;
+    }
+    return document.scrollingElement||document.documentElement;
+}
+function fnTouchReorderTarget(){
+    const oState=oTouchReorder;
+    if(!oState||!oState.moved)return;
+    const oHit=document.elementFromPoint(oState.x,oState.y);
+    const oCard=oHit?.closest?.('.sn-card');
+    const nTargetId=Number(oCard?.dataset.id||0);
+    const bEligible=!!oCard&&oCard!==oState.card&&
+        pinnedIds().has(oState.id)===pinnedIds().has(nTargetId);
+    if(oState.target)oState.target.classList.remove('sn-touch-drop-target');
+    oState.target=bEligible?oCard:null;
+    if(oState.target)oState.target.classList.add('sn-touch-drop-target');
+}
+function fnTouchReorderAutoScroll(){
+    const oState=oTouchReorder;
+    if(!oState||!oState.moved)return;
+    oState.frame=0;
+    const oHost=oState.scrollHost;
+    const bDocument=oHost===document.scrollingElement||oHost===document.documentElement;
+    const oRect=bDocument?{top:0,bottom:window.innerHeight}:oHost.getBoundingClientRect();
+    const nMargin=Math.min(66,Math.max(28,(oRect.bottom-oRect.top)/5));
+    let nDelta=0;
+    if(oState.y<oRect.top+nMargin)nDelta=-Math.ceil((oRect.top+nMargin-oState.y)/nMargin*13);
+    else if(oState.y>oRect.bottom-nMargin)nDelta=Math.ceil((oState.y-(oRect.bottom-nMargin))/nMargin*13);
+    if(nDelta){
+        const nPrevious=oHost.scrollTop;
+        oHost.scrollTop=Math.max(0,nPrevious+nDelta);
+        if(oHost.scrollTop!==nPrevious){
+            // Scrolling moves the hit-tested cards even when the finger is stationary.
+            fnTouchReorderTarget();
+            oState.frame=requestAnimationFrame(fnTouchReorderAutoScroll);
+        }
+    }
+}
+function fnTouchReorderMove(oEvent){
+    const oState=oTouchReorder;
+    if(!oState||oEvent.pointerId!==oState.pointerId)return;
+    oState.x=oEvent.clientX;oState.y=oEvent.clientY;
+    const nDx=oState.x-oState.startX,nDy=oState.y-oState.startY;
+    if(!oState.moved&&Math.hypot(nDx,nDy)<6)return;
+    if(!oState.moved){
+        oState.moved=true;
+        oState.card.classList.add('sn-touch-dragging');
+        oState.card.style.pointerEvents='none';
+    }
+    oEvent.preventDefault();
+    oState.card.style.transform=`translate3d(${nDx}px,${nDy}px,0) rotate(var(--sn-tilt,0deg))`;
+    fnTouchReorderTarget();
+    if(oState.frame)cancelAnimationFrame(oState.frame);
+    oState.frame=requestAnimationFrame(fnTouchReorderAutoScroll);
+}
+function fnTouchReorderCleanup(){
+    const oState=oTouchReorder;
+    if(!oState)return;
+    window.removeEventListener('pointermove',fnTouchReorderMove);
+    window.removeEventListener('pointerup',fnTouchReorderEnd);
+    window.removeEventListener('pointercancel',fnTouchReorderCancel);
+    if(oState.frame)cancelAnimationFrame(oState.frame);
+    oState.target?.classList.remove('sn-touch-drop-target');
+    oState.card.classList.remove('sn-touch-dragging');
+    oState.card.style.removeProperty('pointer-events');
+    oState.card.style.removeProperty('transform');
+    try{if(oState.handle.hasPointerCapture?.(oState.pointerId))oState.handle.releasePointerCapture(oState.pointerId)}catch(_oError){}
+    oTouchReorder=null;
+}
+async function fnCommitNoteReorder(nMovedId,nTargetId){
+    if(settings.sortMode!=='manual'||bTouchReorderSaving||nMovedId===nTargetId)return;
+    const oPins=pinnedIds();
+    if(oPins.has(nMovedId)!==oPins.has(nTargetId))return;
+    const aOrder=orderedNotes(notes).map(oNote=>Number(oNote.id));
+    const nFrom=aOrder.indexOf(nMovedId),nTo=aOrder.indexOf(nTargetId);
+    if(nFrom<0||nTo<0)return;
+    aOrder.splice(nTo,0,aOrder.splice(nFrom,1)[0]);
+    const aPrevious=[...(settings.noteOrder||[])];
+    settings.noteOrder=aOrder;
+    bTouchReorderSaving=true;
+    try{await saveLayout();render();}
+    catch(oError){settings.noteOrder=aPrevious;render();showError(oError);}
+    finally{bTouchReorderSaving=false;}
+}
+function fnTouchReorderEnd(oEvent){
+    const oState=oTouchReorder;
+    if(!oState||oEvent.pointerId!==oState.pointerId)return;
+    const nSourceId=oState.id;
+    const nTargetId=oState.moved?Number(oState.target?.dataset.id||0):0;
+    fnTouchReorderCleanup();
+    if(nTargetId)fnCommitNoteReorder(nSourceId,nTargetId);
+}
+function fnTouchReorderCancel(oEvent){
+    if(oTouchReorder&&oEvent.pointerId===oTouchReorder.pointerId)fnTouchReorderCleanup();
+}
+oStickyBoard.addEventListener('click',oEvent=>{
+    if(oEvent.target.closest('.sn-touch-reorder-handle')){
+        oEvent.preventDefault();oEvent.stopPropagation();
+    }
+},true);
+oStickyBoard.addEventListener('pointerdown',oEvent=>{
+    const oHandle=oEvent.target.closest('.sn-touch-reorder-handle');
+    if(!oHandle||oTouchReorder||bTouchReorderSaving||settings.sortMode!=='manual'||
+        (oEvent.pointerType!=='touch'&&oEvent.pointerType!=='pen')||!oEvent.isPrimary)return;
+    const oCard=oHandle.closest('.sn-card');
+    if(!oCard||oEvent.button!==0)return;
+    oEvent.preventDefault();
+    oTouchReorder={pointerId:oEvent.pointerId,id:Number(oCard.dataset.id),card:oCard,
+        handle:oHandle,target:null,moved:false,frame:0,scrollHost:fnTouchReorderScrollHost(),
+        startX:oEvent.clientX,startY:oEvent.clientY,x:oEvent.clientX,y:oEvent.clientY};
+    try{oHandle.setPointerCapture?.(oEvent.pointerId)}catch(_oError){}
+    window.addEventListener('pointermove',fnTouchReorderMove,{passive:false});
+    window.addEventListener('pointerup',fnTouchReorderEnd);
+    window.addEventListener('pointercancel',fnTouchReorderCancel);
+});
+
 $('sn-board').addEventListener('dragstart',e=>{
-    const card=e.target.closest('.sn-card');if(!card||settings.sortMode!=='manual')return;
+    const card=e.target.closest('.sn-card');
+    if(!card||settings.sortMode!=='manual'||e.target.closest('.sn-touch-reorder-handle')){e.preventDefault();return;}
     draggedNoteId=Number(card.dataset.id);
     card.classList.add('sn-dragging');
     e.dataTransfer.effectAllowed='move';
@@ -1383,12 +1522,7 @@ $('sn-board').addEventListener('drop',async e=>{
     const pins=pinnedIds();
     if(pins.has(draggedNoteId)!==pins.has(targetId))return;
     e.preventDefault();
-    const current=orderedNotes(notes).map(n=>Number(n.id));
-    const from=current.indexOf(draggedNoteId),to=current.indexOf(targetId);
-    if(from<0||to<0)return;
-    current.splice(to,0,current.splice(from,1)[0]);
-    settings.noteOrder=current;
-    try{await saveLayout();render()}catch(err){showError(err)}
+    await fnCommitNoteReorder(draggedNoteId,targetId);
 });
 
 $('sn-share-search').oninput=e=>{clearTimeout(timer);timer=setTimeout(()=>searchTargets(e.target.value).catch(showError),250)};
@@ -1517,6 +1651,7 @@ function fnCleanup(){
     if(typeof fnSelectionChange==='function')document.removeEventListener('selectionchange',fnSelectionChange);
     clearTimeout(timer);
     clearTimeout(showError._timer);
+    fnTouchReorderCleanup();
     try{oCoreLayoutController?.destroy();}catch(_e){}
     try{oStickyAboutController?.destroy?.();}catch(_e){}
     try{oAppShell.fnDestroySidebar?.();}catch(_e){}

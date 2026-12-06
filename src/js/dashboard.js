@@ -1,5 +1,8 @@
 (() => {
 'use strict';
+/* 2026-12-03 / 2.0.31: use stable dashboard.js filename, served by native Nextcloud asset loader.
+ * Hungarian notation for existing locals: r=response, c=color, n=number; s=string, o=object, b=boolean.
+ */
 /* 2026-12-02 / 2.0.29: localized dashboard failure; original HTTP/API error is logged to the console.
  * Hungarian notation for new changes: s=string, o=object, b=boolean. */
 

@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * 2026-12-03 / 2.0.31: stable CSS and Dashboard JS names via native Nextcloud asset loader.
+ * Hungarian notation: l10n = localization service, url = URL generator.
+ */
 declare(strict_types=1);
 
 namespace OCA\HcStickyNotes\Dashboard;
@@ -18,7 +22,7 @@ class StickyNotesWidget implements IWidget {
     public function getIconClass(): string { return 'icon-sticky-notes'; }
     public function getUrl(): ?string { return $this->url->linkToRouteAbsolute('hc_stickynotes.page.index'); }
     public function load(): void {
-        Util::addStyle(Application::APP_ID, 'style-2.0.30');
-        Util::addScript(Application::APP_ID, 'dashboard-2.0.30');
+        Util::addStyle(Application::APP_ID, 'style');
+        Util::addScript(Application::APP_ID, 'dashboard');
     }
 }

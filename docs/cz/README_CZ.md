@@ -22,4 +22,4 @@ Vítejte v dokumentaci aplikace **Hacesoft Žluté lístečky** pro Nextcloud. Z
 
 ## Obrázky a vydání
 
-Screenshoty jsou samostatně na [GitHubu v `screenshot/`](https://github.com/hacesoft/StickyNotes/tree/main/screenshot) a v README a App Storu se načítají odkazy. **Nejsou součástí zdrojových ani instalačních archivů ZIP/TAR.GZ.** Povinná ikona aplikace `src/img/app.svg` je součástí instalačního balíčku.
+README a metadata App Storu používají tři **externí** odkazy na screenshoty v `hacesoft/nextcloud-stickynotes`. Obrázky **nejsou součástí zdrojových ani instalačních archivů ZIP/TAR.GZ**. Před případnou změnou metadat App Storu je potřeba ověřit dostupnost těchto URL. Povinná ikona aplikace `src/img/app.svg` je součástí instalačního balíčku.

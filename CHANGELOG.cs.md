@@ -1,4 +1,28 @@
-# Přehled změn
+# Historie změn
+
+## 2.0.33 — 2026-12-06
+
+- Opraven skutečný problém mobilu: **svislé posouvání celé nástěnky**. Předchozí verze 2.0.32 řešila změnu pořadí lístečků, nikoli nemožnost listovat dolů k dalším lístečkům.
+- V dotykovém režimu je nyní posuvnou oblastí hlavní nástěnka; opraven řetězec omezení výšky Core → pracovní plocha → obsah → nástěnka (`min-height:0`, `overflow-y:auto`, `touch-action:pan-y`). Výsuvný panel kategorií a filtrů zůstává samostatný.
+- Dotykem na libovolné místo lístečku mimo úchop ⠿ lze posouvat nahoru a dolů; úchop je nadále vyhrazen pouze pro ruční změnu pořadí. Desktop se nemění.
+- Beze změn databáze, lístečků, oprávnění, Core a 11 překladových katalogů. CSS/JS ponechávají stálé názvy.
+
+## 2.0.32 — 2026-12-05
+
+- Opraveno ruční přeskupování lístečků na dotykových telefonech a tabletech: nativní HTML drag-and-drop je doplněn o dotykové ovládání přes úchopové tlačítko ⠿ v pravé části titulku každého lístečku. Úchop je viditelný jen v režimu Ruční řazení na dotykovém rozložení.
+- Přesun používá stejnou uloženou konfiguraci `noteOrder` a API `/api/layout` jako desktop. Respektuje připnuté/nepřipnuté skupiny, podporuje posun nástěnky u okraje během tahu a při chybě zápisu obnoví předchozí pořadí.
+- Běžné svislé posouvání dotykem mimo úchop, tlačítka lístečků, sdílení, obsah a desktopový drag-and-drop zůstávají zachovány. Databáze, oprávnění, Core ani migrace se nemění.
+- Názvy CSS/JS zůstávají bez verze (`style.css`, `app.js`, `dashboard.js`, `hc-core-guard.js`); nový popisek úchopu je přeložen ve všech 11 jazycích.
+
+
+## 2.0.31 — 2026-12-03
+
+- Zaveden trvalý standard HaCeSOFT: názvy `style.css`, `app.js`, `dashboard.js` a `hc-core-guard.js` se s dalšími verzemi nemění. Opraveny všechny odkazy z PHP šablon, controlleru, Dashboard widgetu, instalátoru i vydávacích skriptů.
+- CSS, Dashboard a Core Guard se načítají standardně přes Nextcloud; dynamické `app.js` zůstává načítáno s parametrem `?v=<nainstalovaná verze aplikace>`. Verze patří do `info.xml`, dokumentace a vydávacích archivů, nikoli do jmen CSS/JS.
+- Instalační a vydávací skripty bezpečně archivují **pouze rozpoznané historické CSS/JS soubory s verzí v názvu** mimo `src/`; před přesunem ověří stálé soubory a aktivní PHP odkazy. Neznámé soubory nebo symbolické odkazy zablokují pokračování. Zdrojový ZIP, instalační ZIP i TAR.GZ obsahují právě čtyři soubory se stálými názvy.
+- Nemění se databázové migrace, uložené lístečky, kategorie, sdílení, nastavení Core ani všech 11 překladů. Původní ikona SVG je zachována; screenshoty zůstávají externí.
+- Dokumentace CZ/EN popisuje jednorázový přechod a nutnost zahrnout odstranění starých verzovaných souborů do Git commitu.
+
 
 ## 2.0.30 — 2026-12-02
 

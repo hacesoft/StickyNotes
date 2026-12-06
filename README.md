@@ -4,7 +4,7 @@
 
 **Sticky Notes (Žluté lístečky)** helps you keep colorful notes and simple tasks inside your Nextcloud. Organize notes by category, share them with people or groups, assign tasks and see selected notes on your Dashboard.
 
-**Access and visibility (2.0.26):** the administrator-only penultimate Settings tab controls Widget, Layout, Notifications (Nextcloud/ntfy independently) and app-specific About restriction via Core 0.20.9. Personal preferences and delivery remain unchanged. See [Settings](docs/en/SETTINGS.md).
+**Access and visibility:** the administrator-only penultimate Settings tab controls Widget, Layout, Notifications (Nextcloud/ntfy independently) and app-specific About restriction via Core 0.20.9. Personal preferences and delivery remain unchanged. See [Settings](docs/en/SETTINGS.md).
 
 ## Features
 
@@ -24,7 +24,7 @@ On desktop, the sidebar can be collapsed or expanded using its edge tab; while e
 
 ## Screenshots
 
-Screenshots are hosted separately on GitHub; **they are not bundled with the application or Publisher source ZIP**.
+Screenshots are hosted separately on GitHub; **they are not bundled with the Nextcloud installation or the development project ZIP**.
 
 ![Sticky Notes overview](https://raw.githubusercontent.com/hacesoft/nextcloud-stickynotes/main/screenshot/01.png)
 
@@ -47,26 +47,14 @@ The repository contains source code. Its `sudo sh install.sh` is intended **only
 - [Installation](docs/en/INSTALL.md) · [Updating](docs/en/UPDATE.md)
 - [All documentation](docs/en/README.md) · [Developer documentation](docs/en/DEVELOPMENT.md)
 
-**Versioned frontend files:** [Frontend assets and removal of obsolete versions](docs/en/FRONTEND_ASSETS.md).
+**Stable frontend files:** [Frontend assets and removal of obsolete versions](docs/en/FRONTEND_ASSETS.md).
 
 ## Project
 
 [Nextcloud App Store](https://apps.nextcloud.com/apps/hc_stickynotes) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/hacesoft/StickyNotes/issues) · [License (AGPL-3.0-or-later)](LICENSE)
 
-The sidebar groups **Categories** and **Filters** as independently collapsible sections; New sticky note fits the left panel. Desktop offers a collapsible and vertically scrollable sidebar with a saved per-user state; touch devices use a slide-out drawer.
+## Current release notes (2.0.33)
 
+The left sidebar is collapsible on desktop and a drawer on touch devices. The administrator-only **Access and visibility** tab controls settings visibility and the independent Sticky Notes About policy (`core_about_visibility`); Core 0.20.9+ renders the full or restricted About card inside Application settings.
 
-### Layout and About (2.0.21)
-
-On desktop, the sidebar can be collapsed using the small tab at its edge and reopened any time. This preference is saved per Nextcloud user. On phone/tablet the menu remains a slide-out drawer. **New sticky note** always fits the available sidebar width. In Application settings, the **About** tab uses Shared App Core to render the full or restricted card; Core alone controls visibility and publisher/testing credits.
-
-### About access and artwork (2.0.22)
-
-The About card is available **only through Application settings → About**, for both administrators and other users. Shared App Core renders the full or restricted card based on this application’s independent About policy. The redundant standalone About item in the sidebar is no longer present. Shared Core logos keep their own compact dimensions rather than inheriting global note-image rules.
-
-- **Desktop 2.0.23:** Total, Active and Completed counters sit at the right of the app title in the same header row; the installed version stays below the name. Mobile and tablet layout is unchanged.
-
-
-Since 2.0.27, initial database tables are provisioned automatically by native Nextcloud migrations (App Store/OCC), with non-destructive verification. Version 2.0.28 fixes the developer installer for NC35 instances without the optional `migrations:migrate` OCC command. 
-
-**Developer installer 2.0.30:** When a new checkout is overlaid on older files, `install.sh` safely archives historic versioned CSS/JS files outside `src/` in `.hc-asset-archives/`, never silently deleting them. See [frontend asset lifecycle](docs/en/FRONTEND_ASSETS.md).
+Frontend files have stable filenames (`style.css`, `app.js`, `dashboard.js`, `hc-core-guard.js`). Native Nextcloud migrations provision the application schema. On touch devices, swiping the note surface scrolls the board vertically; **⠿** changes note order only in Manual order mode. See the [complete changelog](CHANGELOG.md) for historical changes.

@@ -92,4 +92,4 @@ Levý panel lze vysunout/zasunout ouškem. Preference se ukládá do uživatelsk
 
 ### O aplikaci (2.0.22)
 
-Otevři **Nastavení aplikace → O aplikaci**. V levém menu už není druhá samostatná položka. Core vykreslí plnou nebo omezenou kartu podle své globální politiky.
+Otevři **Nastavení aplikace → O aplikaci**. V levém menu už není druhá samostatná položka. Core 0.20.9+ vykreslí plnou nebo omezenou kartu podle **samostatné hodnoty `hc_stickynotes/core_about_visibility`** (`all` / `admin`), kterou mění správce v záložce **Přístup a viditelnost**. Nejde o globální přepínač pro ostatní aplikace.

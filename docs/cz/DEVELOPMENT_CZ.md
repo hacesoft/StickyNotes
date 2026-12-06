@@ -10,17 +10,17 @@ Repozitář obsahuje úplné zdrojové kódy aplikace, ale **není sám o sobě 
 | `docs/` | Veřejné návody CZ/EN |
 | `install.sh`, `uninstall.sh` | Vývojářské skripty pro Docker a obnovení / odstranění aplikace |
 | `scripts/` | Pomocné soubory potřebné pro tyto skripty |
-| `build-release.sh` | Vytváří jediný vstupní full-source ZIP a interní runtime ZIP/TAR.GZ pro Publisher |
+| `build-release.sh` | Sestaví nepodepsané archivy a zkontroluje jejich obsah; nejde o schválení ani podpis |
 | `release/` | Lokální vygenerované archivy, ignorované Gitem |
 
-**Sestavení pro vývojáře:** Z kořene projektu spusťte `sh build-release.sh`. Skript přečte verzi a App ID z `src/appinfo/info.xml` a vytvoří jeden **veřejný vstupní** `release/hc_stickynotes-2.0.30-full-source.zip` pro Hacesoft Publisher a dva **interní nepodepsané** runtime výstupy `.zip` a `.tar.gz`. Publisher runtime ověří a podepíše až po kontrolách CP21/HDS. Screenshoty jsou dostupné jen ve veřejném adresáři GitHubu `screenshot/` a nepřibalují se do zdrojových ani instalačních archivů.
+**Předání vývojových zdrojů:** Předává se právě jeden úplný, dosud neověřený projektový archiv `hc_stickynotes-2.0.33-RAW-SOURCE.zip` s jediným kořenovým adresářem. App ID a verze v `src/appinfo/info.xml` musejí souhlasit. RAW je **pouze vývojový vstup**, nikoli soubor pro GitHub. Pro lokální kontrolní sestavení lze spustit `sh build-release.sh`. V ignorovaném adresáři `release/` vytvoří nepodepsané archivy včetně lokální projekce `-full-source.zip`. **Ta není schválena k přímému zveřejnění**; veřejný `-full-source.zip` smí vzniknout až v samostatně ověřeném vydávacím procesu. Screenshoty zůstávají na GitHubu a do archivů se nepřibalují.
 
-**Důležité:** Skript **nepodepisuje** ZIP ani TAR.GZ. Pro oficiální vydání musí správce nejprve úspěšně dokončit kontroly Hacesoft Publisher CP21 a HDS 1.2.1, podepsat *přesný výsledný runtime balíček* svým soukromým klíčem a certifikátem a zaregistrovat/zveřejnit podepsané vydání v Nextcloud App Store. Podepisování má dvě odlišné části: podpis integrity aplikace Nextcloud vytvoří `appinfo/signature.json` v runtime stromu; výsledný archiv `.tar.gz` se následně podepisuje algoritmem SHA-512 pro záznam vydání v App Store. Změna souborů či archivu po odpovídajícím podpisu jej zneplatní. **Soukromý klíč `.key` se nikdy nezveřejňuje.** CSR a vydaný certifikát `.crt` jsou veřejné registrační podklady, ale ani tyto soubory, interní auditní protokoly či logy nepatří do veřejného GitHub zdrojového ZIPu.
+**Oddělení vydání:** Lokální archivy nejsou podepsaným ani ověřeným veřejným vydáním. Správce před zveřejněním ověří přesný obsah, podepíše výsledný instalační archiv a zveřejní pouze schválený export. Privátní klíče, certifikáty, diagnostické logy, interní auditní dokumenty ani generované sestavovací adresáře nepatří do veřejného repozitáře. Jakákoli změna podepsaného instalačního balíčku ruší jeho integritu.
 
-**Vývojářské Docker nasazení:** Jen v kompatibilním prostředí a se zálohou lze spustit `sudo sh install.sh`. Jde o privilegovaný vývojářský instalační skript, nikoli o běžný postup pro uživatele. Viz [instalace](INSTALL_CZ.md) a [obnova](OPRAVA_INSTALACE.md). Interní testy a podklady HDS/CP21 si správce projektu uchovává odděleně od veřejného zdrojového balíčku.
+**Vývojářské Docker nasazení:** Jen v kompatibilním prostředí a se zálohou lze spustit `sudo sh install.sh`. Jde o privilegovaný vývojářský instalační skript, nikoli o běžný postup pro uživatele. Viz [instalace](INSTALL_CZ.md) a [obnova](OPRAVA_INSTALACE.md). Soukromá vydávací evidence a diagnostika se uchovávají mimo veřejné zdrojové soubory.
 
 [Oficiální návod Nextcloud App Store pro vývojáře](https://nextcloudappstore.readthedocs.io/en/latest/developer.html) · [Hlavní README](../../README_CZ.md)
 
-## Verzované soubory / Versioned assets
+## Stálé názvy CSS/JS / Stable frontend filenames
 
-[Správa JS/CSS souborů](SPRAVA_FRONTEND_ASSETU_CZ.md) – při každém vydání zůstává jediná verze souborů a historické soubory se odstraňují z Git repozitáře.
+[Správa JS/CSS souborů](SPRAVA_FRONTEND_ASSETU_CZ.md) – od verze 2.0.31 mají soubory neměnná jména, při aktualizaci se pouze přepíše obsah; historické soubory se bezpečně archivují a odstraní z Git repozitáře.
