@@ -2,7 +2,7 @@
 
 # Lístečky: mobilní rozložení
 
-Aktuální chování: 2.0.33 (desktopový panel upraven od 2.0.21). Aplikace používá Layout API Shared App Core na Nextcloudu 35.
+Aktuální chování: 2.0.44 (desktopový panel upraven od 2.0.21). Aplikace používá Layout API Shared App Core na Nextcloudu 35.
 
 Od verze **2.0.33** je na telefonu či tabletu nástěnka jednou vlastní svisle posuvnou oblastí: tažením prstem nahoru nebo dolů přes **plochu lístečku** se dostanete ke všem dalším lístečkům. Nemusí být zapnuté Ruční řazení a není potřeba používat úchop ⠿. Výsuvné menu se posouvá nezávisle. Předchozí 2.0.32 opravovala pouze přeskládání pořadí.
 

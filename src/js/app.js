@@ -1,7 +1,16 @@
+/* 2026-12-18 / 2.0.44 – Pořadí akcí a čas vytvoření v editoru. o objekt, i celé číslo. */
+/* 2026-12-18 / 2.0.43 – V úzkém okně panel nepřekrývá prostor karty. o objekt, b příznak. */
+/* 2026-12-18 / 2.0.42 – Vlastník a právo mazání na kartách. o objekt, s text. */
+/* 2026-12-17 / 2.0.41 – Nástroje a samostatný export. b příznak, o objekt, a pole, s text, h prvek. */
+/* 2026-12-17 / 2.0.40 – Uložení křížkem a počty. h prvek, n číslo, s text, o objekt, a pole, b příznak. */
 (() => {
 'use strict';
 /*
- * HC Sticky Notes app shell.
+ * 2026-12-16 / 2.0.38 – Šablony, opakování, dávky a přenos JSON.
+ * 2026-12-16 / 2.0.37 – Historie vlastníka a globální uchování koše.
+ * 2026-12-16 / 2.0.36 – Archiv a koš vlastníka s obnovou.
+ * Legenda: a pole, b příznak, h prvek, n číslo, o objekt, s řetězec.
+ * 2026-12-16 / 2.0.34: revision-aware atomic save of note + editor formatting; conflict preserves unsaved draft.
  * 2026-12-06 / 2.0.33: restore vertical touch scrolling in the Core-hosted mobile note board; do not capture card swipes.
  * 2026-12-05 / 2.0.32: touch/pen note reordering via dedicated grip, safe scrolling and shared layout persistence.
  * 2026-12-03 / 2.0.31: stable app.js name, loaded with per-app version cache key via Guard.
@@ -62,7 +71,7 @@ const fnStickyNotesMount=(async()=>{
         const oToolbarInner=document.createElement('div');
         oToolbarInner.className='sn-core-toolbar-inner';
         // Preserve the actual filter DOM and its event handlers inside the collapsible tree.
-        oToolbarInner.append(oCategoryTree,oFilterTree);
+        oToolbarInner.append(oCategoryTree,oFilterTree,$('sn-tools-tree'));
         oToolbar.append(oToolbarInner);
         oHeader?.insertAdjacentElement('afterend',oToolbar);
         const toggle=document.createElement('button');
@@ -85,7 +94,7 @@ const fnStickyNotesMount=(async()=>{
         };
         // Fyzicky dotykove telefony/tablety pouzivaji overlay; desktop dovoluje
         // vlastni volbu zasunuti panelu. Tyto stavy se nikdy navzajem neprepisuji.
-        const oTouchQuery=window.matchMedia('(pointer: coarse) and (max-width: 1180px)');
+        const oTouchQuery=window.matchMedia('(max-width: 600px), (pointer: coarse) and (max-width: 1180px)');
         const fnSyncDrawerMode=()=>{
             const bTouchDrawer=oTouchQuery.matches;
             const bWasDrawer=oAppShell.classList.contains('sn-drawer-mode');
@@ -152,7 +161,7 @@ const fnStickyNotesMount=(async()=>{
         };
         menuClose.onclick=()=>{setFiltersOpen(false);toggle.focus()};
         backdrop.onclick=()=>setFiltersOpen(false);
-        oToolbar.addEventListener('click',event=>{if(event.target.closest('[data-filter],[data-cat],.sn-sidebar-action,.sn-toolbar-actions button'))setFiltersOpen(false)});
+        oToolbar.addEventListener('click',event=>{if(event.target.closest('#sn-bulk,#sn-import,#sn-export,[data-filter],[data-cat],.sn-sidebar-action,.sn-toolbar-actions button'))setFiltersOpen(false)});
         oToolbar.addEventListener('change',event=>{if(event.target.matches('select'))setFiltersOpen(false)});
         oAppShell.addEventListener('keydown',event=>{
             if(event.key==='Escape'&&oToolbar.classList.contains('is-open')){
@@ -172,7 +181,7 @@ const fnStickyNotesMount=(async()=>{
         oScroll.className=oCore.layout.classes.scrollArea+' sn-main-scroll';
         const oInner=document.createElement('div');
         oInner.className='sn-page-inner';
-        oInner.append(oBoard,oEmpty,oPagination);
+        oInner.append($('sn-retention-info'),oBoard,oEmpty,oPagination);
         oScroll.append(oInner);
         oView.append(oScroll);
         oContent.append(oView);
@@ -183,10 +192,6 @@ const fnStickyNotesMount=(async()=>{
         else oAppShell.append(oWorkspace);
         if(oStickySidebar){
             // Single filter host reused as a left sidebar on desktop and a drawer on mobile.
-            const oSidebarTitle=document.createElement('strong');
-            oSidebarTitle.className='sn-sidebar-title';
-            oSidebarTitle.textContent=t('hc_stickynotes','Menu');
-            oStickySidebar.insertBefore(oSidebarTitle,oStickySidebar.querySelector('.sn-core-toolbar-inner'));
             // Reparent, do not clone: one Core toolbar and one New-note action across all viewports.
             const oNewNoteHost=$('sn-toolbar-actions');
             if(oNewNoteHost)oStickySidebar.insertBefore(oNewNoteHost,oStickySidebar.querySelector('.sn-core-toolbar-inner'));
@@ -261,6 +266,73 @@ function showError(err,persistent=false){
 async function confirmAction(message,title=t('hc_stickynotes','Confirm action')){
     return oCore.dialogs.confirm({title,message,confirmLabel:t('hc_stickynotes','Confirm'),cancelLabel:t('hc_stickynotes','Cancel'),danger:true});
 }
+/**
+ * @param {object} oNote Vlastní lísteček z nástěnky.
+ * @returns {Promise<void>} Načte metadata historie a otevře dialog s náhledem.
+ */
+async function openHistory(oNote){
+    const sPath=`/api/notes/${oNote.id}/history`;
+    const aRows=await api(sPath);
+    const hBox=document.createElement('div');
+    const hSelect=document.createElement('select');
+    const hPreview=document.createElement('div');
+    const hRestore=document.createElement('button');
+    hSelect.setAttribute('aria-label',t('hc_stickynotes','Version history'));
+    hSelect.style.maxWidth='100%';
+    hPreview.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto;margin:1em 0';
+    hPreview.setAttribute('aria-live','polite');
+    hRestore.type='button';
+    hRestore.className='primary';
+    hRestore.disabled=true;
+    hRestore.textContent=t('hc_stickynotes','Restore this version');
+    if(aRows.length){
+        for(const oRow of aRows){
+            hSelect.add(new Option(`#${oRow.revision} · ${dt(Number(oRow.changed_at))} · ${oRow.changed_by}`,String(oRow.revision)));
+        }
+        hBox.append(hSelect,hPreview,hRestore);
+    }else{
+        hBox.textContent=t('hc_stickynotes','No previous versions.');
+    }
+    const oDialog=oCore.dialogs.open({
+        title:t('hc_stickynotes','Version history'),
+        content:hBox,
+        closeLabel:t('hc_stickynotes','Close'),
+        actions:[{label:t('hc_stickynotes','Close')}],
+    });
+    hSelect.onchange=async()=>{
+        const sVersion=hSelect.value;
+        hRestore.disabled=true;
+        hPreview.textContent=t('hc_stickynotes','Loading…');
+        try{
+            const oData=await api(sPath+'?version='+encodeURIComponent(sVersion));
+            if(hSelect.value!==sVersion)return;
+            hPreview.textContent=oData.title+'\n\n'+oData.content;
+            hPreview.scrollTop=0;
+            hRestore.disabled=false;
+        }catch(oError){
+            if(hSelect.value===sVersion)hPreview.textContent=oError.message;
+        }
+    };
+    hRestore.onclick=async()=>{
+        const nVersion=Number(hSelect.value);
+        oDialog.close('action');
+        try{
+            if(!await confirmAction(t('hc_stickynotes','Restore the title, text and formatting?'),hRestore.textContent))return;
+            await api(sPath+'/restore',{
+                method:'POST',
+                body:JSON.stringify({version:nVersion,revision:Number(oNote.revision)}),
+            });
+            await loadAll();
+        }catch(oError){
+            showError(oError);
+        }
+    };
+    if(aRows.length)await hSelect.onchange();
+}
+
+/**
+ * @returns {Promise<string|null>} Otevře dialog pro vložení odkazu.
+ */
 async function fnPromptLinkUrl(){
     return new Promise((fnResolve)=>{
         let bResolved=false;
@@ -315,7 +387,7 @@ async function fnPromptLinkUrl(){
  * the console and receive a safe localized fallback on screen.
  * Hungarian notation: s=string, o=object, b=boolean, n=number, fn=function.
  */
-const aLocalizedApiErrors=Object.freeze(["Admin required", "Administrator required", "Category name is required", "Edit permission required", "Editor content is too large or invalid", "Forbidden", "Invalid About visibility", "Invalid Dashboard dimensions", "Invalid assignee", "Invalid note ID", "Invalid ntfy server URL", "Invalid ntfy token", "Invalid ntfy topic", "Invalid settings visibility keys", "Invalid settings visibility value", "Invalid share permission", "Invalid share type", "Login required", "Not found", "Note content is too large", "Notification settings are restricted", "Only owner can delete", "Only owner can share", "Only owner can unshare", "Owner permission required", "Too many assignees", "Too many layout items", "Unknown notification event", "Unknown user or group", "ntfy topic is empty", "ntfy with an authorization token requires HTTPS"]);
+const aLocalizedApiErrors=Object.freeze(["File too large","Invalid selection","Invalid notes file","Invalid recurrence","Admin required", "Administrator required", "Category name is required", "Edit permission required", "Editor content is too large or invalid", "Forbidden", "Invalid About visibility", "Invalid Dashboard dimensions", "Invalid assignee", "Invalid note ID", "Invalid ntfy server URL", "Invalid ntfy token", "Invalid ntfy topic", "Invalid settings visibility keys", "Invalid settings visibility value", "Invalid share permission", "Invalid share type", "Login required", "Not found", "Note content is too large", "Note revision required", "Note changed by another user", "Notification settings are restricted", "Only owner can delete", "Only owner can share", "Only owner can unshare", "Owner permission required", "Too many assignees", "Too many layout items", "Unknown notification event", "Unknown user or group", "ntfy topic is empty", "ntfy with an authorization token requires HTTPS"]);
 function fnLocalizeApiError(sMessage,nStatus){
     const sError=String(sMessage||'');
     if(aLocalizedApiErrors.includes(sError))return t('hc_stickynotes',sError);
@@ -340,16 +412,23 @@ async function api(path,options={}){
         const contentType=r.headers?.get?.('content-type')||'';
         const returnedHtml=/\btext\/html\b/i.test(contentType)||/<(?:!doctype\s+html|html\b|head\b|body\b)/i.test(text.slice(0,1024));
         if(returnedHtml){
+            // 2026-12-16 / 2.0.39 – Diagnostika bez obsahu odpovědi a parametrů URL. s text.
+            const sRequestId=r.headers.get('X-Request-ID')||'';
+            const sTrace=' (HTTP '+r.status+(/^[a-zA-Z0-9_-]{1,100}$/.test(sRequestId)?' · '+sRequestId:'')+')';
             if(r.redirected||[401,403].includes(r.status)||/\/(?:login|logout)(?:\/|[?#]|$)/i.test(r.url||'')){
-                throw new Error(t('hc_stickynotes','Your session has expired or access was denied. Sign in again and reload the page.'));
+                throw new Error(t('hc_stickynotes','Your session has expired or access was denied. Sign in again and reload the page.')+sTrace);
             }
-            throw new Error(t('hc_stickynotes','Nextcloud returned an HTML page instead of application data. Reload the page and check your access.'));
+            throw new Error(t('hc_stickynotes','Nextcloud returned an HTML page instead of application data. Reload the page and check your access.')+sTrace);
         }
         throw new Error(t('hc_stickynotes','Sticky Notes API returned invalid JSON (HTTP %s).').replace('%s',String(r.status)));
     }
     if(!r.ok){
         const sMessage=typeof data.error==='string'?data.error:(typeof data.message==='string'?data.message:`HTTP ${r.status} ${r.statusText}`);
-        throw new Error(fnLocalizeApiError(sMessage,r.status));
+        const oApiError = new Error(fnLocalizeApiError(sMessage,r.status));
+        if (r.status === 409 && data.code === 'NOTE_CONFLICT') {
+            oApiError.isNoteConflict = true;
+        }
+        throw oApiError;
     }
     return data;
 }
@@ -386,7 +465,7 @@ function contrastTextColor(background){
 function currentEditorData(){return {titleHtml:$('sn-rich-title').innerHTML.trim(),bodyHtml:$('sn-rich-body').innerHTML.trim()};}
 function syncPlainFields(){$('sn-title').value=$('sn-rich-title').innerText.trim();$('sn-content').value=$('sn-rich-body').innerText.trim();}
 function applyEditorData(n){
-    const ed=n?.id?editorMap[String(n.id)]:null;
+    const ed=n?.id?editorMap[String(n.id)]:n?.editor;
     $('sn-rich-title').innerHTML=ed?.titleHtml||esc(n?.title||'');
     $('sn-rich-body').innerHTML=ed?.bodyHtml||esc(n?.content||'').replace(/\n/g,'<br>');
     syncPlainFields();
@@ -508,7 +587,7 @@ function wireOverlayClose(name,...ids){
 }
 wireOverlayClose('note','sn-note-x','sn-note-cancel');
 wireOverlayClose('share','sn-share-x','sn-share-close');
-wireOverlayClose('settings','sn-settings-x','sn-settings-close');
+$('sn-settings-x').onclick=closeSettings;
 wireOverlayClose('style','sn-style-x','sn-style-close');
 
 let oStickyAboutController=null;
@@ -548,11 +627,6 @@ function selectSettingsTab(sTab='layout'){
         sTab=['layout','notifications','widget','about'].find(fnCanSeeSettingsTab)||'about';
     }
     sSettingsTab=sTab;
-    const oSaveButton=$('sn-save-settings');
-    if(oSaveButton){
-        oSaveButton.textContent=t('hc_stickynotes',sTab==='widget'?'Save widget settings for all users':'Save settings');
-        oSaveButton.hidden=sTab==='about'||sTab==='security'||(sTab==='widget'&&settings.canManageWidget!==true);
-    }
     if(sTab==='about'){
         const oHost=$('sn-core-about');
         if(oHost){
@@ -563,7 +637,7 @@ function selectSettingsTab(sTab='layout'){
             }catch(oError){showError(oError);}
         }
     }
-    if(sTab==='security')fnRenderSecurity();
+
     document.querySelectorAll('#sn-settings-overlay [data-sn-settings-tab]').forEach((oButton)=>{
         const bActive=(oButton.dataset.snSettingsTab===sTab);
         oButton.classList.toggle('active',bActive);
@@ -590,6 +664,8 @@ async function fnReadCoreAboutPolicy(){
 /** @brief Render the privileged checkbox panel with the effective Core value. */
 function fnRenderSecurity(){
     if(settings.canManageSecurity!==true)return;
+    $('sn-trash-days').value=String(settings.trashDays||0);
+    $('sn-trash-status').textContent='';
     const oVisibility={...oDefaultVisibility,...(settings.securityVisibility||{})};
     const aFields={widget:'sn-security-widget',layout:'sn-security-layout',notifications:'sn-security-notifications',notifyNextcloud:'sn-security-nextcloud',notifyNtfy:'sn-security-ntfy'};
     for(const [sKey,sId] of Object.entries(aFields))$(sId).checked=oVisibility[sKey];
@@ -606,7 +682,7 @@ function fnRenderSecurity(){
  */
 async function fnSaveSecurity(){
     if(settings.canManageSecurity!==true)throw new Error(t('hc_stickynotes','Administrator required'));
-    const oButton=$('sn-save-security');
+    const oButton=$('sn-settings-x');
     const oStatus=$('sn-security-status');
     if(!oCoreVisibilityPolicy)throw new Error(t('hc_stickynotes','Cannot verify Shared App Core visibility settings.'));
     oButton.disabled=true;
@@ -637,7 +713,7 @@ async function fnSaveSecurity(){
             console.warn('[Sticky Notes] About saved; policy refresh will take effect on reload:',oRefreshError);
         }
         fnApplySettingsVisibility();
-        fnRenderSecurity();
+
         oStatus.textContent=bPolicyRefreshed
             ? t('hc_stickynotes','Visibility settings saved.')
             : t('hc_stickynotes','About setting saved. Reload the page to refresh the card.');
@@ -645,7 +721,7 @@ async function fnSaveSecurity(){
     }catch(oError){
         oStatus.textContent=oError?.message||String(oError);
         throw oError;
-    }finally{oButton.disabled=false;}
+    }finally{oButton.disabled=bSavingSettings;}
 }
 function bindSettingsTabs(){
     document.querySelectorAll('#sn-settings-overlay [data-sn-settings-tab]').forEach((oButton)=>{
@@ -711,6 +787,7 @@ const fnDocumentKeydown=(e)=>{
     if(!activeOverlayName)return;
     const o=overlays[activeOverlayName];
     if(!o||o.hidden)return;
+    if(activeOverlayName==='settings'&&(bSavingSettings||e.key==='Escape'))return;
     if(e.key==='Escape'){e.preventDefault();if(!$('sn-icon-picker')?.hidden){hideCategoryIconPicker();$('sn-icon-current')?.focus();return;}closeAll();return;}
     if(e.key!=='Tab')return;
     const modal=o.querySelector('[role="dialog"]')||o.querySelector('.sn-modal')||o;
@@ -733,28 +810,174 @@ function syncVisualViewport(){
     oRoot.style.setProperty('--sn-vv-left',`${Math.round(vp.left)}px`);
 }
 
+let aStored=[];
+let nFolderRequest=0;
+
+/** @returns {boolean} Zda je aktuální pohled vyhrazen vlastníkovi. */
+function isStoredView(){
+    return filter==='archive'||filter==='trash'||filter==='templates';
+}
+
+/** @returns {Array} Lístečky aktuálního pohledu bez změny dat. */
+function viewNotes(){
+    return isStoredView()?aStored:notes;
+}
+
+/**
+ * Načte jen vybranou složku a zahodí opožděné odpovědi.
+ * @returns {Promise<void>} Změní seznam a překreslí karty nebo zobrazí chybu.
+ */
+async function refreshFolder(){
+    const nRequest=++nFolderRequest;
+    aStored=[];
+    render();
+    if(!isStoredView())return;
+    $('sn-empty').textContent=t('hc_stickynotes','Loading…');
+    try{
+        const aRows=await api('/api/stored?folder='+filter);
+        if(nRequest!==nFolderRequest)return;
+        if(!Array.isArray(aRows))throw new Error(t('hc_stickynotes','Unexpected response: expected a JSON array'));
+        aStored=aRows;
+        render();
+    }catch(oError){
+        if(nRequest===nFolderRequest){
+            $('sn-empty').textContent=t('hc_stickynotes','Unable to load Sticky Notes');
+            showError(oError);
+        }
+    }
+}
+
+/**
+ * @param {string} sAction Operace přesunu.
+ * @param {string} sLabel Lokalizovaný popis.
+ * @param {string} sIcon Symbol akce.
+ * @returns {string} HTML tlačítka se čtečkovým popisem, bez změny DOM.
+ */
+function moveButton(sAction,sLabel,sIcon){
+    return `<button type="button" data-move="${sAction}" title="${esc(sLabel)}" aria-label="${esc(sLabel)}">${sIcon}</button>`;
+}
+
+/**
+ * @param {object} oNote Lísteček vlastníka.
+ * @returns {string} Povolené akce podle umístění, bez zápisu.
+ */
+function storedActions(oNote){
+    if(Number(oNote.storageState)===4){
+        return `<button type="button" data-act="use-template" title="${esc(t('hc_stickynotes','Use template'))}">＋</button>`+
+            moveButton('trashTemplate',t('hc_stickynotes','Move to trash'),'🗑');
+    }
+    if(Number(oNote.storageState)===5)return moveButton('restoreTemplate',t('hc_stickynotes','Templates'),'↩');
+    if(Number(oNote.storageState)===1){
+        return moveButton('unarchive',t('hc_stickynotes','Unarchive'),'↩')+
+            moveButton('trashArchived',t('hc_stickynotes','Move to trash'),'🗑');
+    }
+    return Number(oNote.storageState)===3
+        ?moveButton('restoreArchived',t('hc_stickynotes','Restore to archive'),'↩ 📦')
+        :moveButton('restore',t('hc_stickynotes','Restore'),'↩');
+}
+
+/**
+ * @param {object} n Lísteček aktuálního pohledu.
+ * @returns {boolean} Shoda s filtry, bez zápisu.
+ */
 function visible(n){
+    if(!matchesView(n,filter))return false;
     const q=safeLower($('sn-search')?.value);
     if(q&&!(`${n.title} ${n.content}`).toLowerCase().includes(q))return false;
     if(categoryFilter&&n.categoryId!=categoryFilter)return false;
-    if(filter==='mine')return n.ownerUid===uid&&!n.completedAt;
-    if(filter==='assigned')return n.assignedToMe&&!n.completedAt;
-    if(filter==='shared')return n.ownerUid!==uid&&!n.assignedToMe&&!n.completedAt;
-    if(filter==='done')return!!n.completedAt;
-    return!n.completedAt;
+    return true;
 }
+
+let oFolderCounts=null;
+
+// ------------------------------------------------------------------------
+/** @returns {Promise<void>} Načte pouze počty vlastníka, pokud je uživatel zapnul. */
+async function readCounts(){
+    oFolderCounts=null;
+    if(settings.showCounts!==true)return;
+    try{
+        oFolderCounts=await api('/api/counts');
+    }catch(oError){
+        showError(oError);
+    }
+}
+
+// ------------------------------------------------------------------------
+/**
+ * @param {object} oNote Dostupná karta.
+ * @param {string} sView Filtr.
+ * @returns {boolean} Shoda s filtrem před hledáním a výběrem kategorie.
+ */
+function matchesView(oNote,sView){
+    if(['archive','trash','templates'].includes(sView))return true;
+    if(sView==='done')return !!oNote.completedAt;
+    if(oNote.completedAt)return false;
+    if(sView==='mine')return oNote.ownerUid===uid;
+    if(sView==='assigned')return !!oNote.assignedToMe;
+    if(sView==='shared')return oNote.ownerUid!==uid&&!oNote.assignedToMe;
+    return true;
+}
+
+// ------------------------------------------------------------------------
+/** @returns {void} Doplní počty před vyhledáváním a stránkováním v aktuálním pohledu. */
+function renderCounts(){
+    for(const hOld of document.querySelectorAll('.sn-menu-count'))hOld.remove();
+    const aFilters=document.querySelectorAll('.sn-filters [data-filter]');
+    for(const hButton of aFilters)hButton.classList.toggle('sn-counted',settings.showCounts===true);
+    if(settings.showCounts!==true)return;
+    const oCategories=new Map([[0,0]]);
+    for(const oNote of viewNotes()){
+        if(!matchesView(oNote,filter))continue;
+        oCategories.set(0,oCategories.get(0)+1);
+        const nId=Number(oNote.categoryId);
+        if(nId)oCategories.set(nId,(oCategories.get(nId)||0)+1);
+    }
+    for(const hButton of [...aFilters,...document.querySelectorAll('#sn-category-filters [data-cat]')]){
+        const sView=hButton.dataset.filter;
+        let nCount;
+        if(!sView)nCount=oCategories.get(Number(hButton.dataset.cat))||0;
+        else if(['archive','trash','templates'].includes(sView)){
+            nCount=oFolderCounts?(oFolderCounts[sView]?.[categoryFilter]||0):'–';
+        }else{
+            nCount=notes.filter(oNote=>matchesView(oNote,sView)&&
+                (sView==='all'||!categoryFilter||oNote.categoryId==categoryFilter)).length;
+        }
+        const hCount=document.createElement('small');
+        hCount.className='sn-menu-count';
+        hCount.textContent=String(nCount);
+        hButton.append(hCount);
+    }
+}
+
 /** Build category buttons with a full-name tooltip; CSS ellipsis is only visual. */
 function renderCategoryFilters(){
     $('sn-category-filters').innerHTML=`<button type="button" data-cat="0" class="${!categoryFilter?'active':''}">${t('hc_stickynotes','All categories')}</button>`+
     categories.map(c=>`<button type="button" data-cat="${c.id}" title="${esc(c.name)}" class="${categoryFilter==c.id?'active':''}"><i style="background:${esc(c.color)}"></i><span class="sn-category-label">${esc(c.icon)} ${esc(c.name)}${c.isSystem?' 🔒':''}</span></button>`).join('');
 }
-/** Render all available active notes by default; per-user choices only affect presentation. */
+// ------------------------------------------------------------------------
+/**
+ * @param {object} oNote Lísteček z autorizovaného seznamu.
+ * @returns {string} Bezpečný popis vlastníka cizího lístečku pro lištu. Bez zápisu.
+ */
+function ownerButton(oNote){
+    if(oNote.ownerUid===uid)return '';
+    const sOwner=t('hc_stickynotes','Owner')+' · '+oNote.ownerUid;
+    const sHint=sOwner+' — '+t('hc_stickynotes','Only owner can delete');
+    return `<button type="button" class="sn-owner-info" data-act="owner" title="${esc(sHint)}" aria-label="${esc(sHint)}"><span>${esc(sOwner)}</span></button>`;
+}
+
+/** @returns {void} Překreslí filtry, počítadla, karty a stránkování v DOM. */
 function render(){
     renderCategoryFilters();
+    renderCounts();
     renderStats();
     applyLayoutPreferences();
 
-    const filtered=orderedNotes(notes.filter(visible));
+    const filtered=orderedNotes(viewNotes().filter(visible));
+    const bHasOwn=filtered.some(oNote=>oNote.ownerUid===uid);
+    $('sn-bulk').disabled=!bHasOwn;
+    $('sn-export').disabled=!bHasOwn||filter==='trash';
+    $('sn-export').title=t('hc_stickynotes','Own notes in this view, except trash');
     const nPageSize=Number(settings.pageSize); // 0 = explicit no pagination; filter 'all' remains independent.
     const pageSize=nPageSize>0?nPageSize:Math.max(filtered.length,1);
     const totalPages=Math.max(1,Math.ceil(filtered.length/pageSize));
@@ -763,6 +986,11 @@ function render(){
     const start=(currentPage-1)*pageSize;
     const list=filtered.slice(start,start+pageSize);
 
+    $('sn-empty').textContent=t('hc_stickynotes','No sticky notes yet.');
+    if(filter==='trash'&&settings.trashDays){
+        $('sn-retention-info').textContent=t('hc_stickynotes','Retention in days (all users)')+' · '+settings.trashDays;
+    }
+    $('sn-retention-info').hidden=filter!=='trash'||!settings.trashDays;
     $('sn-empty').hidden=!!filtered.length;
     $('sn-board').innerHTML=list.map(n=>{
         const c=category(n.categoryId);
@@ -773,11 +1001,15 @@ function render(){
         const paper=st.paperType||'plain';
         const effectiveBase=mode==='full'?mark:base;
         const textColor=contrastTextColor(effectiveBase);
-        return `<article class="sn-card sn-marker-${esc(mode)} sn-paper-${esc(paper)} ${n.completedAt?'sn-done':''}" style="--sn-base:${esc(base)};--sn-marker:${esc(mark)};--sn-text:${textColor};--sn-marker-size:${Number(settings.markerSize)||7}px;--sn-tilt:${settings.randomTilt===false?0:noteTilt(n.id)}deg" data-id="${n.id}" draggable="${settings.sortMode==='manual'}">
+        return `<article class="sn-card sn-marker-${esc(mode)} sn-paper-${esc(paper)} ${n.completedAt?'sn-done':''}" style="--sn-base:${esc(base)};--sn-marker:${esc(mark)};--sn-text:${textColor};--sn-marker-size:${Number(settings.markerSize)||7}px;--sn-tilt:${settings.randomTilt===false?0:noteTilt(n.id)}deg" data-id="${n.id}" draggable="${!isStoredView()&&settings.sortMode==='manual'}">
         ${settings.showCategories!==false&&c?`<div class="${mode==='header'?'sn-category-head':'sn-category-badge'}" style="--sn-category:${esc(c.color)}"><span>${esc(c.icon||"📝")}</span><strong>${esc(c.name)}</strong></div>`:''}
-        <div class="sn-card-head"><strong>${editorMap[String(n.id)]?.titleHtml||esc(n.title||t('hc_stickynotes','Untitled note'))}</strong>${n.priority==='important'?'<span>❗</span>':''}${settings.sortMode==='manual'?`<button class="sn-touch-reorder-handle" type="button" title="${esc(t('hc_stickynotes','Drag to reorder'))}" aria-label="${esc(t('hc_stickynotes','Drag to reorder'))}" draggable="false">⠿</button>`:''}</div>
-        <div class="sn-content">${editorMap[String(n.id)]?.bodyHtml||esc(n.content).replace(/\n/g,'<br>')}</div>
-        <div class="sn-card-footer"><div class="sn-card-info">${settings.showAssignees!==false&&(n.assignedUids||[n.assignedUid].filter(Boolean)).length?`<span class="sn-assignee-badge" title="${t('hc_stickynotes','Assigned to')}">👤 ${esc((n.assignedUids||[n.assignedUid]).filter(Boolean).join(', '))}</span>`:''}${settings.showDueDates!==false&&n.dueAt?`<span class="sn-due-badge" title="${t('hc_stickynotes','Due date')}">⏰ ${esc(dt(n.dueAt))}</span>`:''}</div><div class="sn-actions"><button type="button" data-act="pin" title="${pinnedIds().has(Number(n.id))?t('hc_stickynotes','Unpin'):t('hc_stickynotes','Pin')}">${pinnedIds().has(Number(n.id))?'📌':'📍'}</button>${n.canEdit?`<button type="button" data-act="complete" title="${n.completedAt?t('hc_stickynotes','Restore'):t('hc_stickynotes','Mark as done')}">${n.completedAt?'↩':'✓'}</button>`:''}${n.ownerUid===uid?`<button type="button" data-act="share" title="${t('hc_stickynotes','Share')}">↗</button>`:''}${n.canEdit?`<button type="button" data-act="edit" title="${t('hc_stickynotes','Edit')}">✎</button>`:''}${n.ownerUid===uid?'<button type="button" data-act="delete" title="'+t('hc_stickynotes','Delete')+'">🗑</button>':''}</div></div></article>`;
+        <div class="sn-card-head"><strong>${(n.editor||editorMap[String(n.id)])?.titleHtml||esc(n.title||t('hc_stickynotes','Untitled note'))}</strong>${n.priority==='important'?'<span>❗</span>':''}${!isStoredView()&&settings.sortMode==='manual'?`<button class="sn-touch-reorder-handle" type="button" title="${esc(t('hc_stickynotes','Drag to reorder'))}" aria-label="${esc(t('hc_stickynotes','Drag to reorder'))}" draggable="false">⠿</button>`:''}</div>
+        <div class="sn-content">${(n.editor||editorMap[String(n.id)])?.bodyHtml||esc(n.content).replace(/\n/g,'<br>')}</div>
+        <div class="sn-card-footer"><div class="sn-card-info">${settings.showAssignees!==false&&(n.assignedUids||[n.assignedUid].filter(Boolean)).length?`<span class="sn-assignee-badge" title="${t('hc_stickynotes','Assigned to')}">👤 ${esc((n.assignedUids||[n.assignedUid]).filter(Boolean).join(', '))}</span>`:''}${settings.showDueDates!==false&&n.dueAt?`<span class="sn-due-badge" title="${t('hc_stickynotes','Due date')}">⏰ ${esc(dt(n.dueAt))}</span>`:''}</div><div class="sn-actions">${isStoredView()?ownerButton(n)+storedActions(n):`${n.canEdit?`<button type="button" data-act="edit" title="${t('hc_stickynotes','Edit')}">✎</button>`:''}${n.ownerUid===uid?`<button type="button" data-act="share" title="${t('hc_stickynotes','Share')}">↗</button>`:''}<button type="button" data-act="pin" title="${pinnedIds().has(Number(n.id))?t('hc_stickynotes','Unpin'):t('hc_stickynotes','Pin')}">${pinnedIds().has(Number(n.id))?'📌':'📍'}</button>${n.canEdit?`<button type="button" data-act="complete" title="${n.completedAt?t('hc_stickynotes','Restore'):t('hc_stickynotes','Mark as done')}">${n.completedAt?'↩':n.repeatRule?'🔁':'✓'}</button>`:''}${ownerButton(n)}${n.ownerUid===uid?
+            `<button type="button" data-act="copy" aria-label="${esc(t('hc_stickynotes','Duplicate'))}" title="${esc(t('hc_stickynotes','Duplicate'))}">⧉</button>`+
+            `<button type="button" data-act="history"  title="${esc(t('hc_stickynotes','Version history'))}" aria-label="${esc(t('hc_stickynotes','Version history'))}">🕘</button>`+
+            moveButton('archive',t('hc_stickynotes','Archive note'),'📦')+
+            moveButton('trash',t('hc_stickynotes','Move to trash'),'🗑'):''}`}</div></div></article>`;
     }).join('');
 
     const pager=$('sn-pagination');
@@ -841,6 +1073,7 @@ async function loadAll(){
         showError(new Error(t('hc_stickynotes','Sticky Notes API:')+' '+failures.join(' | ')), true);
         return;
     }
+    await readCounts();
     render();
     renderSettings();
     openDeepLinkedNote();
@@ -854,7 +1087,43 @@ async function loadCategories(){const cs=await api('/api/categories');categories
 
 function fillCategorySelect(id){$('sn-category').innerHTML=`<option value="">${t('hc_stickynotes','No category')}</option>`+categories.map(c=>`<option value="${c.id}">${esc(c.icon)} ${esc(c.name)}</option>`).join('');$('sn-category').value=id||''}
 function renderAssignmentChips(){const box=$('sn-assigned-selected');box.replaceChildren();for(const value of assignmentValues){const button=document.createElement('button');button.type='button';button.dataset.removeAssignee=value;button.textContent=assigneeLabel(value)+' ×';button.title=t('hc_stickynotes','Remove assignment');box.append(button)}box.hidden=assignmentValues.length===0;$('sn-assigned').value=assignmentValues[0]||''}
-function openEditor(n=null){$('sn-id').value=n?.id||'';applyEditorData(n);$('sn-color').value=n?.color||'#4f86f7';fillCategorySelect(n?.categoryId);$('sn-category').onchange=applyEditorAppearance;$('sn-type').value=n?.type||'note';$('sn-priority').value=n?.priority||'normal';assignmentValues=[...(n?.assignedUids||[n?.assignedUid].filter(Boolean))];$('sn-assigned-search').value='';renderAssignmentChips();hideAssigneeResults();$('sn-due').value=n?.dueAt?new Date(n.dueAt*1000).toISOString().slice(0,16):'';applyEditorAppearance();openOverlay('note');}
+// Zachováváme revizi z okamžiku otevření editoru, nikoli novější seznamovou revizi.
+// Legenda: i=celé číslo, n=poznámka; vedlejší účinek: lokální stav formuláře.
+let iEditingRevision=null;
+/**
+ * Otevře editaci s pevně převzatou revizí, aby seznamová aktualizace nezměnila základ uloženého návrhu.
+ * @param {object|null} n Zdrojová poznámka, null pro novou.
+ * @returns {void} Připraví a zobrazí formulář; nemění server.
+ */
+function openEditor(n=null){
+    iEditingRevision=n?Number(n.revision)||null:null;
+    const oConflict=$('sn-note-conflict');
+    if(oConflict){
+        oConflict.hidden=true;
+        oConflict.textContent='';
+    }
+    $('sn-id').value=n?.id||'';
+    const oCreated=$('sn-created');
+    const iCreated=Number(n?.createdAt);
+    oCreated.hidden=!n?.id || !(iCreated>0 && Number.isFinite(new Date(iCreated*1000).getTime()));
+    oCreated.textContent=oCreated.hidden?'':t('hc_stickynotes','Created on')+' · '+dt(iCreated);
+    applyEditorData(n);
+    $('sn-color').value=n?.color||'#4f86f7';
+    fillCategorySelect(n?.categoryId);
+    $('sn-category').onchange=applyEditorAppearance;
+    $('sn-type').value=n?.repeatRule?.split('|')[0]||n?.type||'note';
+    $('sn-type').disabled=!!n?.id&&n.ownerUid!==uid;
+    $('sn-due').disabled=$('sn-type').disabled;
+    $('sn-priority').value=n?.priority||'normal';
+    assignmentValues=[...(n?.assignedUids||[n?.assignedUid].filter(Boolean))];
+    $('sn-assigned-search').value='';
+    renderAssignmentChips();
+    hideAssigneeResults();
+    $('sn-due').value=localDue(n?.dueAt);
+    applyEditorAppearance();
+    openOverlay('note');
+}
+
 let snDeepLinkHandled=false;
 function openDeepLinkedNote(){
     if(snDeepLinkHandled)return;
@@ -888,39 +1157,58 @@ function openRequestedNewNote(){
     }catch(_e){}
 }
 
+/**
+ * Uloží prostý obsah i HTML současně; odmítnutí revize zachová rozpracovaný formulář.
+ * @returns {Promise<void>} Serverový zápis a po úspěchu nové načtení nástěnky.
+ * Vedlejší účinky: API zápis, obnovení seznamu; při HTTP 409 pouze zobrazení varování.
+ */
 async function saveNote(){
     syncPlainFields();
     const id=$('sn-id').value,due=$('sn-due').value,catId=$('sn-category').value;
+    const sType=$('sn-type').value;
+    const sPeriod=['daily','weekly','monthly','yearly'].includes(sType)?sType:'';
+    if(sPeriod&&!due){
+        $('sn-due').focus();
+        throw new Error(t('hc_stickynotes','Invalid recurrence'));
+    }
     const btn=$('sn-save');btn.disabled=true;
     try{
-        const saved=await api(id?`/api/notes/${id}`:'/api/notes',{
-            method:id?'PUT':'POST',
-            body:JSON.stringify({
-                title:$('sn-title').value,
-                content:$('sn-content').value,
-                color:$('sn-color').value,
-                categoryId:catId?Number(catId):null,
-                type:$('sn-type').value,
-                priority:$('sn-priority').value,
-                assignedUid:assignmentValues[0]||null,
-                assignedUids:assignmentValues,
-                dueAt:due?Math.floor(new Date(due).getTime()/1000):null
-            })
-        });
-
-        const noteId=Number(id||saved?.id||saved?.getId||0);
-        if(noteId){
-            try{
-                await api(`/api/notes/${noteId}/editor`,{
-                    method:'PUT',
-                    body:JSON.stringify({editor:currentEditorData()})
-                });
-            }catch(editorErr){
-                console.warn('[Sticky Notes] rich text save failed; plain note was saved',editorErr);
+        const oPayload = {
+            title:$('sn-title').value,
+            content:$('sn-content').value,
+            color:$('sn-color').value,
+            categoryId:catId?Number(catId):null,
+            type:sPeriod?'task':sType,
+            period:sPeriod,
+            zone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',
+            priority:$('sn-priority').value,
+            assignedUid:assignmentValues[0]||null,
+            assignedUids:assignmentValues,
+            dueAt:due?Math.floor(new Date(due).getTime()/1000):null,
+            editor:currentEditorData()
+        };
+        if(id)oPayload.revision=iEditingRevision;
+        try {
+            await api(id?`/api/notes/${id}`:'/api/notes',{
+                method:id?'PUT':'POST',
+                body:JSON.stringify(oPayload)
+            });
+        } catch (oError) {
+            if(oError.isNoteConflict){
+                const oConflict=$('sn-note-conflict');
+                if(oConflict){
+                    oConflict.textContent=t('hc_stickynotes','This note was changed elsewhere. Your draft is still here and was not saved. Copy it before reloading the note.');
+                    oConflict.hidden=false;
+                }
             }
+            throw oError;
         }
 
         closeAll();
+        if(!id){
+            $('sn-search').value='';
+            document.querySelector('[data-filter="all"]').click();
+        }
         await loadAll();
     }finally{
         btn.disabled=false;
@@ -938,6 +1226,7 @@ function categoryMini(c){
 function renderSettings(){
  fnApplySettingsVisibility();
  $('sn-base-color').value=settings.baseColor||'#fff59d';$('sn-marker-mode').value=settings.markerMode||'header';$('sn-marker-size').value=Number(settings.markerSize)||7;$('sn-sort').value=settings.sortMode||'manual';$('sn-widget-columns').value=Number(settings.widgetColumns)||2;$('sn-widget-rows').value=Number(settings.widgetRows)||4;$('sn-settings-page-size').value=Number(settings.pageSize);$('sn-page-size').value=Number(settings.pageSize);
+ $('sn-show-counts').checked=settings.showCounts===true;
  $('sn-show-assignees').checked=settings.showAssignees!==false;
  $('sn-show-categories').checked=settings.showCategories!==false;
  $('sn-show-due-dates').checked=settings.showDueDates!==false;$('sn-layout-width').value=settings.layoutWidth||'full';$('sn-help-mode').checked=!!settings.helpMode;$('sn-random-tilt').checked=settings.randomTilt!==false;$('sn-note-shadow').checked=settings.noteShadow!==false;document.querySelector('#sn-settings-overlay .sn-settings-panel')?.classList.toggle('sn-help-visible',!!settings.helpMode);
@@ -949,37 +1238,118 @@ function renderSettings(){
 }
 function updatePreview(){const p=$('sn-style-preview'),base=$('sn-base-color').value,mode=$('sn-marker-mode').value,size=Number($('sn-marker-size').value)||7,mark='#4f86f7';p.style.background=mode==='full'?mark:base;p.style.border='2px solid transparent';p.style.borderTop='0';p.style.borderLeft='0';if(mode==='header')p.style.borderTop=`${size}px solid ${mark}`;if(mode==='left')p.style.borderLeft=`${size}px solid ${mark}`;if(mode==='border')p.style.border=`${size}px solid ${mark}`}
 async function openSettings(sTab=null){
-    try{settings=await api('/api/settings')||settings;}catch(oError){showError(oError);}
+    settings=await api('/api/settings');
     oCoreVisibilityPolicy=null;
     if(settings.canManageSecurity===true){
         try{oCoreVisibilityPolicy=await fnReadCoreAboutPolicy();}
         catch(oError){console.warn('[Sticky Notes] Core About policy could not be loaded:',oError);}
     }
     renderSettings();
+    fnRenderSecurity();
+    oOriginal=settingsSnapshot();
+    $('sn-save-info').textContent=t('hc_stickynotes','The × button saves all tabs and closes settings.');
     selectSettingsTab(sTab||sSettingsTab||'layout');
     openOverlay('settings');
 }
 async function openStyleSettings(){try{const cs=await api('/api/categories');categories=Array.isArray(cs?.categories)?cs.categories:[];isAdmin=!!cs?.isAdmin}catch(err){showError(err)}renderSettings();openOverlay('style');}
-/** Persist note appearance and notification preferences atomically through the existing API. */
-async function saveSettings(){const btn=$('sn-save-settings');btn.disabled=true;try{const notificationEvents={assigned_user:$('sn-event-assigned-user').checked,assigned_group:$('sn-event-assigned-group').checked,shared:$('sn-event-shared').checked,task_completed:$('sn-event-completed').checked,task_reopened:$('sn-event-reopened').checked,due_24h:$('sn-event-due24').checked,due_1h:$('sn-event-due1').checked,due_now:$('sn-event-duenow').checked};const token=$('sn-ntfy-token').value.trim();settings=await api('/api/settings',{method:'PUT',body:JSON.stringify({baseColor:settings.baseColor||'#fff59d',markerMode:settings.markerMode||'header',markerSize:Number(settings.markerSize)||7,sortMode:$('sn-sort').value,pageSize:Number($('sn-settings-page-size').value),layoutWidth:$('sn-layout-width').value,helpMode:$('sn-help-mode').checked,randomTilt:$('sn-random-tilt').checked,noteShadow:$('sn-note-shadow').checked,showAssignees:$('sn-show-assignees').checked,showCategories:$('sn-show-categories').checked,showDueDates:$('sn-show-due-dates').checked,nextcloudEnabled:$('sn-notify-nextcloud').checked,ntfyEnabled:$('sn-notify-ntfy').checked,ntfyServer:$('sn-ntfy-server').value.trim(),ntfyTopic:$('sn-ntfy-topic').value.trim(),ntfyToken:$('sn-ntfy-clear-token').checked?'':(token===''?null:token),notificationEvents})});render();closeAll()}finally{btn.disabled=false}}
-/** Save pending user preferences before sending the existing ntfy test event. */
-/** Save the shared Dashboard layout through the administrator-only server endpoint. */
-async function saveWidgetSettings(){
-    if(settings.canManageWidget!==true)throw new Error(t('hc_stickynotes','Administrator required'));
-    const oButton=$('sn-save-settings');
-    oButton.disabled=true;
-    try{
-        const nColumns=Number($('sn-widget-columns').value);
-        const nRows=Number($('sn-widget-rows').value);
-        const oResult=await api('/api/settings/widget',{method:'PUT',body:JSON.stringify({columns:nColumns,rows:nRows})});
-        settings.widgetColumns=Number(oResult.widgetColumns);
-        settings.widgetRows=Number(oResult.widgetRows);
-        closeAll();
-        oCore.notifications.success(t('hc_stickynotes','Dashboard settings saved for all users.'),{dedupeKey:'hc_stickynotes:widget-settings',cooldownMs:1500});
-    }finally{oButton.disabled=false;}
+// ------------------------------------------------------------------------
+/** @returns {Promise<void>} Zapíše osobní předvolby a překreslí nástěnku. */
+async function saveSettings(){
+    const notificationEvents={
+        assigned_user:$('sn-event-assigned-user').checked,
+        assigned_group:$('sn-event-assigned-group').checked,shared:$('sn-event-shared').checked,
+        task_completed:$('sn-event-completed').checked,task_reopened:$('sn-event-reopened').checked,
+        due_24h:$('sn-event-due24').checked,due_1h:$('sn-event-due1').checked,due_now:$('sn-event-duenow').checked
+    };
+    const token=$('sn-ntfy-token').value.trim();
+    settings=await api('/api/settings',{method:'PUT',body:JSON.stringify({
+        baseColor:settings.baseColor||'#fff59d',markerMode:settings.markerMode||'header',markerSize:Number(settings.markerSize)||7,
+        sortMode:$('sn-sort').value,pageSize:Number($('sn-settings-page-size').value),
+        layoutWidth:$('sn-layout-width').value,helpMode:$('sn-help-mode').checked,
+        randomTilt:$('sn-random-tilt').checked,noteShadow:$('sn-note-shadow').checked,
+        showCounts:$('sn-show-counts').checked,showAssignees:$('sn-show-assignees').checked,
+        showCategories:$('sn-show-categories').checked,showDueDates:$('sn-show-due-dates').checked,
+        nextcloudEnabled:$('sn-notify-nextcloud').checked,ntfyEnabled:$('sn-notify-ntfy').checked,
+        ntfyServer:$('sn-ntfy-server').value.trim(),ntfyTopic:$('sn-ntfy-topic').value.trim(),
+        ntfyToken:$('sn-ntfy-clear-token').checked?'':(token===''?null:token),notificationEvents
+    })});
+    render();
 }
 
-async function testNtfy(){const status=$('sn-ntfy-test-status'),btn=$('sn-test-ntfy');status.textContent=t('hc_stickynotes','Saving settings…');btn.disabled=true;try{const notificationEvents={assigned_user:$('sn-event-assigned-user').checked,assigned_group:$('sn-event-assigned-group').checked,shared:$('sn-event-shared').checked,task_completed:$('sn-event-completed').checked,task_reopened:$('sn-event-reopened').checked,due_24h:$('sn-event-due24').checked,due_1h:$('sn-event-due1').checked,due_now:$('sn-event-duenow').checked};const token=$('sn-ntfy-token').value.trim();settings=await api('/api/settings',{method:'PUT',body:JSON.stringify({baseColor:settings.baseColor||'#fff59d',markerMode:settings.markerMode||'header',markerSize:Number(settings.markerSize)||7,sortMode:$('sn-sort').value,pageSize:Number($('sn-settings-page-size').value),layoutWidth:$('sn-layout-width').value,helpMode:$('sn-help-mode').checked,randomTilt:$('sn-random-tilt').checked,noteShadow:$('sn-note-shadow').checked,showAssignees:$('sn-show-assignees').checked,showCategories:$('sn-show-categories').checked,showDueDates:$('sn-show-due-dates').checked,nextcloudEnabled:$('sn-notify-nextcloud').checked,ntfyEnabled:$('sn-notify-ntfy').checked,ntfyServer:$('sn-ntfy-server').value.trim(),ntfyTopic:$('sn-ntfy-topic').value.trim(),ntfyToken:$('sn-ntfy-clear-token').checked?'':(token===''?null:token),notificationEvents})});await api('/api/settings/ntfy/test',{method:'POST',body:'{}'});status.textContent=t('hc_stickynotes','Test notification sent.');try{oCore.notifications.success(t('hc_stickynotes','Test notification sent.'),{dedupeKey:'hc_stickynotes:ntfy-test',cooldownMs:1500});}catch(_e){}}catch(err){status.textContent=err?.message||String(err);throw err}finally{btn.disabled=false}}
+let oOriginal={};
+let bSavingSettings=false;
+
+// ------------------------------------------------------------------------
+/** @returns {object} Přečte rozepsané hodnoty karet pro porovnání bez zápisu. */
+function settingsSnapshot(){
+    const oParts={personal:[],widget:[],security:[],days:Number($('sn-trash-days').value)};
+    for(const hInput of overlays.settings.querySelectorAll('input[id],select[id]')){
+        if(hInput.id==='sn-trash-days'||hInput.closest('[data-sn-settings-panel="about"]'))continue;
+        const sKey=hInput.id.startsWith('sn-widget-')?'widget':hInput.id.startsWith('sn-security-')?'security':'personal';
+        oParts[sKey].push(hInput.type==='checkbox'?hInput.checked:hInput.value);
+    }
+    for(const sKey of ['personal','widget','security'])oParts[sKey]=JSON.stringify(oParts[sKey]);
+    return oParts;
+}
+
+// ------------------------------------------------------------------------
+/** @returns {Promise<void>} Uloží změněné části při zavření. Při chybě ponechá formulář otevřený. */
+async function closeSettings(){
+    if(bSavingSettings)return;
+    const oCurrent=settingsSnapshot();
+    const bAdmin=settings.canManageSecurity===true;
+    const bRetention=bAdmin&&oOriginal.days!==oCurrent.days;
+    const hInfo=$('sn-save-info');
+    bSavingSettings=true;
+    $('sn-settings-x').disabled=true;
+    overlays.settings.inert=true;
+    try{
+        if(bRetention&&oCurrent.days&&!await confirmAction(
+            t('hc_stickynotes','Permanently delete expired trash and history for all users?'),
+            t('hc_stickynotes','Retention in days (all users)')+' · '+oCurrent.days)){
+            selectSettingsTab('security');
+            return;
+        }
+        hInfo.textContent=t('hc_stickynotes','Saving settings…');
+        if(oCurrent.personal!==oOriginal.personal){
+            await saveSettings();
+            oOriginal.personal=oCurrent.personal;
+            $('sn-page-size').value=String(settings.pageSize);
+            currentPage=1;
+        }
+        if(settings.canManageWidget===true&&oCurrent.widget!==oOriginal.widget){
+            const oResult=await api('/api/settings/widget',{method:'PUT',body:JSON.stringify({
+                columns:Number($('sn-widget-columns').value),rows:Number($('sn-widget-rows').value),
+            })});
+            settings.widgetColumns=oResult.widgetColumns;
+            settings.widgetRows=oResult.widgetRows;
+            oOriginal.widget=oCurrent.widget;
+        }
+        if(bAdmin&&oCurrent.security!==oOriginal.security){
+            await fnSaveSecurity();
+            oOriginal.security=oCurrent.security;
+        }
+        if(bRetention){
+            const oResult=await api('/api/settings/retention',{method:'PUT',body:JSON.stringify({
+                days:oCurrent.days,confirmed:oCurrent.days>0,
+            })});
+            settings.trashDays=oResult.trashDays;
+            oOriginal.days=oCurrent.days;
+        }
+        await readCounts();
+        render();
+        closeAll();
+    }catch(oError){
+        hInfo.textContent=oError.message;
+        showError(oError);
+    }finally{
+        overlays.settings.inert=false;
+        $('sn-settings-x').disabled=false;
+        bSavingSettings=false;
+    }
+}
+
+async function testNtfy(){const status=$('sn-ntfy-test-status'),btn=$('sn-test-ntfy');status.textContent=t('hc_stickynotes','Saving settings…');btn.disabled=true;try{await saveSettings();await api('/api/settings/ntfy/test',{method:'POST',body:'{}'});status.textContent=t('hc_stickynotes','Test notification sent.');try{oCore.notifications.success(t('hc_stickynotes','Test notification sent.'),{dedupeKey:'hc_stickynotes:ntfy-test',cooldownMs:1500});}catch(_e){}}catch(err){status.textContent=err?.message||String(err);throw err}finally{btn.disabled=false}}
 
 const categoryIcons=['📝','📌','📋','✅','⭐','🏠','🛒','💼','💡','🔧','🔔','📅','🎯','❤️','👨‍👩‍👧','🚗','💰','📚','🍽️','💊','⚡','🌱','🎁','✈️','🏃','🧹','🐾','📞','💻','🔒'];
 // Nabídka vlastní historie nevyužívá automatické vyplňování prohlížeče ani jeho top-layer.
@@ -1218,6 +1588,217 @@ async function openShare(n){sharingNote=n;$('sn-share-search').value='';$('sn-sh
 function renderShares(){$('sn-current-shares').innerHTML=(sharingNote?.shares||[]).map(s=>`<div class="sn-share-chip">${esc(s.shareType)}: ${esc(s.shareWith)} (${esc(s.permission)}) ${sharingNote.ownerUid===uid?`<button type="button" data-unshare="${s.id}">×</button>`:''}</div>`).join('')}
 async function searchTargets(q){if(q.trim().length<2){$('sn-share-results').innerHTML='';return}const r=await api('/api/users?q='+encodeURIComponent(q));const rows=[...(r.users||[]).map(x=>({...x,type:'user'})),...(r.groups||[]).map(x=>({...x,type:'group'}))];$('sn-share-results').innerHTML=rows.map(x=>`<button type="button" data-target-type="${x.type}" data-target-id="${esc(x.id)}">${x.type==='user'?'👤':'👥'} ${esc(x.displayName)} <small>${esc(x.id)}</small></button>`).join('')}
 
+/**
+ * @param {number|null} nTimestamp Termín v sekundách.
+ * @returns {string} Místní datum pro datetime-local bez převodu na čas UTC ve formuláři.
+ */
+function localDue(nTimestamp){
+    if(!nTimestamp)return '';
+    const oDate=new Date(nTimestamp*1000);
+    return new Date(oDate.getTime()-oDate.getTimezoneOffset()*60000).toISOString().slice(0,16);
+}
+
+/**
+ * @param {string} sOperation Přesun nebo export.
+ * @param {Array} aNotes Vlastní vybrané lístečky.
+ * @returns {Promise<object>} Odpověď dávkového API, případně atomický zápis.
+ */
+async function sendBatch(sOperation,aNotes){
+    const aItems=aNotes.map(oNote=>({id:Number(oNote.id),revision:Number(oNote.revision)}));
+    return api('/api/batch',{method:'POST',body:JSON.stringify({operation:sOperation,items:aItems})});
+}
+
+/**
+ * @param {object} oFile JSON s ověřeným označením formátu.
+ * @returns {Promise<object>} Vloží soukromé kopie a vrátí počet položek.
+ */
+async function ingestNotes(oFile){
+    return api('/api/import',{method:'POST',body:JSON.stringify({format:oFile.format,notes:oFile.notes})});
+}
+
+/**
+ * @param {object} oNote Vlastní lísteček nebo šablona.
+ * @param {boolean} bTemplate Uložit šablonu místo otevření návrhu.
+ * @returns {Promise<void>} Načte aktuální formátování a otevře nový návrh nebo uloží šablonu.
+ */
+async function copyNote(oNote,bTemplate){
+    const oFile=await sendBatch('export',[oNote]);
+    const oRow=oFile.notes[0];
+    if(bTemplate){
+        oRow.storageState=4;
+        await ingestNotes(oFile);
+        $('sn-search').value='';
+        categoryFilter=0;
+        document.querySelector('[data-filter="templates"]').click();
+        return;
+    }
+    openEditor({
+        title:oRow.title,content:oRow.content,color:oRow.color,categoryId:oNote.categoryId,
+        priority:oRow.priority,type:oRow.type,editor:oRow.editor,
+    });
+}
+
+/**
+ * @param {object} oNote Zdrojová karta vlastníka.
+ * @returns {void} Otevře nabídku vytvoření kopie nebo soukromé šablony.
+ */
+function copyMenu(oNote){
+    const hBox=document.createElement('div');
+    hBox.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+    let oDialog;
+    for(const [bTemplate,sLabel] of [[false,t('hc_stickynotes','Duplicate')],[true,t('hc_stickynotes','Save as template')]]){
+        const hButton=document.createElement('button');
+        hButton.type='button';
+        hButton.textContent=sLabel;
+        hButton.onclick=()=>{
+            oDialog.close('action');
+            copyNote(oNote,bTemplate).catch(showError);
+        };
+        hBox.append(hButton);
+    }
+    oDialog=oCore.dialogs.open({
+        title:t('hc_stickynotes','Duplicate'),content:hBox,size:'small',closeLabel:t('hc_stickynotes','Close'),
+    });
+}
+
+/**
+ * @param {object} oData Export ověřený serverem.
+ * @returns {void} Zahájí stažení lokálního souboru JSON.
+ */
+function downloadNotes(oData){
+    const oBlob=new Blob([JSON.stringify(oData)],{type:'application/json'});
+    const hLink=document.createElement('a');
+    hLink.href=URL.createObjectURL(oBlob);
+    hLink.download='hc_stickynotes-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.append(hLink);
+    hLink.click();
+    hLink.remove();
+    setTimeout(()=>URL.revokeObjectURL(hLink.href),30000);
+}
+
+// ------------------------------------------------------------------------
+/**
+ * @param {boolean} bExport Samostatný výběr pro export místo přesunů.
+ * @returns {void} Zobrazí jen vlastní položky aktuálního pohledu přes všechny stránky.
+ */
+function openBatch(bExport=false){
+    if(bExport&&filter==='trash')return;
+    const aNotes=orderedNotes(viewNotes().filter(oNote=>oNote.ownerUid===uid&&visible(oNote)));
+    const hBox=document.createElement('div');
+    const hList=document.createElement('div');
+    const hAll=document.createElement('input');
+    const hLabel=document.createElement('label');
+    const hCount=document.createElement('strong');
+    const hStatus=document.createElement('p');
+    const hActions=document.createElement('div');
+    hList.style.cssText='max-height:42vh;overflow:auto;margin:10px 0';
+    hActions.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
+    hStatus.setAttribute('role','status');
+    hAll.type='checkbox';
+    hAll.disabled=!aNotes.length;
+    hLabel.append(hAll,' '+t('hc_stickynotes','My notes')+' · ',hCount);
+    hBox.append(hLabel,hList,hActions,hStatus);
+    const aChecks=aNotes.map(oNote=>{
+        const hRow=document.createElement('label');
+        hRow.style.cssText='display:block;overflow-wrap:anywhere;padding:5px 0';
+        const hCheck=document.createElement('input');
+        hCheck.type='checkbox';
+        hRow.append(hCheck,' '+(oNote.title||oNote.content.slice(0,75)||t('hc_stickynotes','Untitled note')));
+        hList.append(hRow);
+        return hCheck;
+    });
+    const fnSelected=()=>aNotes.filter((oNote,nIndex)=>aChecks[nIndex].checked);
+    const fnSync=()=>{
+        const nCount=fnSelected().length;
+        hCount.textContent=nCount+' / '+aNotes.length;
+        hAll.checked=nCount>0&&nCount===aNotes.length;
+        hAll.indeterminate=nCount>0&&nCount<aNotes.length;
+        hStatus.textContent=nCount>100?t('hc_stickynotes','Invalid selection'):'';
+        for(const hButton of hActions.children)hButton.disabled=!nCount||nCount>100;
+    };
+    hAll.onchange=()=>{
+        for(const hCheck of aChecks)hCheck.checked=hAll.checked;
+        fnSync();
+    };
+    hList.onchange=fnSync;
+    const aActions=[];
+    if(bExport){
+        aActions.push(['export',t('hc_stickynotes','Export JSON')]);
+    }else if(filter==='trash'){
+        aActions.push(['restore',t('hc_stickynotes','Restore')]);
+    }else{
+        if(!isStoredView())aActions.push(['archive',t('hc_stickynotes','Archive')]);
+        if(filter==='archive')aActions.push(['unarchive',t('hc_stickynotes','Unarchive')]);
+        aActions.push(['trash',t('hc_stickynotes','Move to trash')]);
+    }
+    const oDialog=oCore.dialogs.open({
+        title:bExport?t('hc_stickynotes','Export JSON'):t('hc_stickynotes','Bulk actions'),
+        content:hBox,closeLabel:t('hc_stickynotes','Close'),
+    });
+    for(const [sAction,sLabel] of aActions){
+        const hButton=document.createElement('button');
+        hButton.type='button';
+        hButton.textContent=sLabel;
+        hButton.onclick=async()=>{
+            const aSelection=fnSelected();
+            if(sAction!=='export'&&!await confirmAction(sLabel+' · '+aSelection.length+'?',t('hc_stickynotes','Bulk actions')))return;
+            for(const hItem of [...aChecks,hAll,...hActions.children])hItem.disabled=true;
+            try{
+                const oResult=await sendBatch(sAction,aSelection);
+                if(sAction==='export'){
+                    downloadNotes(oResult);
+                }else{
+                    oDialog.close('action');
+                    await loadAll();
+                    if(isStoredView())await refreshFolder();
+                }
+            }catch(oError){
+                hStatus.textContent=oError.message;
+            }finally{
+                for(const hItem of [...aChecks,hAll,...hActions.children])hItem.disabled=false;
+            }
+        };
+        hActions.append(hButton);
+    }
+    fnSync();
+    if(!aNotes.length)hStatus.textContent=t('hc_stickynotes','No sticky notes yet.');
+}
+
+/**
+ * @param {File} oFile Lokální export do 5 MiB.
+ * @returns {Promise<void>} Po potvrzení předá JSON serveru a obnoví zobrazení.
+ */
+async function importNotes(oFile){
+    if(!oFile)return;
+    if(oFile.size>5242880)throw new Error(t('hc_stickynotes','File too large'));
+    let oData;
+    try{
+        oData=JSON.parse(await oFile.text());
+    }catch{
+        throw new Error(t('hc_stickynotes','Invalid notes file'));
+    }
+    if(oData?.format!=='hc_stickynotes/1'||!Array.isArray(oData.notes)||!oData.notes.length||oData.notes.length>100){
+        throw new Error(t('hc_stickynotes','Invalid notes file'));
+    }
+    if(!await confirmAction(t('hc_stickynotes','Import private copies?')+' ('+oData.notes.length+')',t('hc_stickynotes','Import JSON')))return;
+    const oResult=await ingestNotes(oData);
+    await loadAll();
+    if(isStoredView())await refreshFolder();
+    oCore.dialogs.open({
+        title:t('hc_stickynotes','Import JSON'),content:'✓ '+oResult.count+' / '+oData.notes.length,
+        closeLabel:t('hc_stickynotes','Close'),actions:[{label:t('hc_stickynotes','Close')}],
+    });
+}
+
+$('sn-bulk').onclick=()=>openBatch(false);
+$('sn-export').onclick=()=>openBatch(true);
+$('sn-import').onclick=()=>$('sn-import-file').click();
+$('sn-import-file').onchange=()=>{
+    const oFile=$('sn-import-file').files[0];
+    $('sn-import-file').value='';
+    importNotes(oFile).catch(showError);
+};
+
 const oNewNoteButton=document.createElement('button');
 oNewNoteButton.type='button';
 oNewNoteButton.className='sn-sidebar-new-note primary';
@@ -1231,18 +1812,12 @@ $('sn-toolbar-actions').append(oNewNoteButton);
 // No duplicate sidebar item or independent About controller is created here.
 
 $('sn-save').onclick=()=>saveNote().catch(showError);
-$('sn-save-settings').onclick=()=>{
-    if(sSettingsTab==='about')return;
-    const fnSave=sSettingsTab==='widget'?saveWidgetSettings:saveSettings;
-    fnSave().catch(showError);
-};
 $('sn-help-mode').onchange=()=>document.querySelector('#sn-settings-overlay .sn-settings-panel')?.classList.toggle('sn-help-visible',$('sn-help-mode').checked);
 $('sn-security-notifications').onchange=()=>{
     const bEnabled=$('sn-security-notifications').checked;
     $('sn-security-nextcloud').disabled=!bEnabled;
     $('sn-security-ntfy').disabled=!bEnabled;
 };
-$('sn-save-security').onclick=()=>fnSaveSecurity().catch(showError);
 $('sn-notify-ntfy').onchange=()=>$('sn-ntfy-settings').classList.toggle('sn-disabled',!$('sn-notify-ntfy').checked);
 $('sn-test-ntfy').onclick=()=>testNtfy().catch(showError);
 
@@ -1304,39 +1879,82 @@ $('sn-page-size').onchange=()=>{
     currentPage=1;
     saveSettings().catch(showError);
 };
-$('sn-settings-page-size').onchange=()=>{
-    settings.pageSize=Number($('sn-settings-page-size').value)||0;
-    $('sn-page-size').value=settings.pageSize;
-    currentPage=1;
-    render();
-};
 $('sn-page-first').onclick=()=>{currentPage=1;render()};
 $('sn-page-prev').onclick=()=>{if(currentPage>1){currentPage--;render()}};
 $('sn-page-next').onclick=()=>{currentPage++;render()};
 $('sn-page-last').onclick=()=>{
-    const filtered=orderedNotes(notes.filter(visible));
+    const filtered=orderedNotes(viewNotes().filter(visible));
     const ps=Number(settings.pageSize)||Math.max(filtered.length,1);
     currentPage=Math.max(1,Math.ceil(filtered.length/ps));
     render();
 };
 
-document.querySelectorAll('.sn-filters button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sn-filters button').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;currentPage=1;render()});
+document.querySelectorAll('.sn-filters [data-filter]').forEach(hButton=>{
+    hButton.onclick=()=>{
+        document.querySelectorAll('.sn-filters [data-filter]').forEach(hItem=>hItem.classList.toggle('active',hItem===hButton));
+        filter=hButton.dataset.filter;
+        currentPage=1;
+        if(filter==='all')categoryFilter=0;
+        void refreshFolder();
+    };
+});
 $('sn-category-filters').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){categoryFilter=Number(b.dataset.cat);currentPage=1;render()}};
 $('sn-board').onclick=async e=>{const b=e.target.closest('button');
     if(!b)return;
-    const n=notes.find(x=>x.id==b.closest('.sn-card')?.dataset.id);if(!n)return;try{if(b.dataset.act==='pin'){
+    const n=viewNotes().find(x=>x.id==b.closest('.sn-card')?.dataset.id);if(!n)return;try{
+    if(b.dataset.act==='owner'){
+        oCore.dialogs.open({
+            title:t('hc_stickynotes','Owner')+' · '+n.ownerUid,
+            content:t('hc_stickynotes',n.canEdit?'Can edit':'View only')+' — '+t('hc_stickynotes','Only owner can delete'),
+            closeLabel:t('hc_stickynotes','Close'),
+            actions:[{label:t('hc_stickynotes','Close')}],
+        });
+    }else if(b.dataset.act==='copy'){
+        copyMenu(n);
+    }else if(b.dataset.act==='use-template'){
+        await copyNote(n,false);
+    }else if(b.dataset.act==='history'){
+        await openHistory(n);
+    }else if(b.dataset.move){
+        const sOperation=b.dataset.move;
+        if(sOperation.startsWith('trash')&&!await confirmAction(t('hc_stickynotes','Move this note to trash?'),t('hc_stickynotes','Move to trash')))return;
+        if(sOperation==='archive'&&!await confirmAction(t('hc_stickynotes','Archive this note for everyone?'),t('hc_stickynotes','Archive note')))return;
+        b.disabled=true;
+        try{
+            await api(`/api/notes/${n.id}/move`,{method:'POST',body:JSON.stringify({operation:sOperation,revision:Number(n.revision)})});
+            await loadAll();
+            if(isStoredView())await refreshFolder();
+        }finally{
+            b.disabled=false;
+        }
+    }else if(b.dataset.act==='pin'){
         const id=Number(n.id),pins=new Set((settings.pinnedNoteIds||[]).map(Number));
         if(pins.has(id))pins.delete(id);else pins.add(id);
         settings.pinnedNoteIds=[...pins];
         await saveLayout();render();
-    }else if(b.dataset.act==='edit')openEditor(n);else if(b.dataset.act==='share')await openShare(n);else if(b.dataset.act==='complete'){await api(`/api/notes/${n.id}/complete`,{method:'POST'});await loadAll()}else if(b.dataset.act==='delete'){
-        if(await confirmAction(t('hc_stickynotes','Delete this sticky note?'),t('hc_stickynotes','Delete sticky note'))){
-            try{await api(`/api/notes/${n.id}/editor`,{method:'DELETE'})}catch(_){}
-            await api(`/api/notes/${n.id}`,{method:'DELETE'});
+    }else if(b.dataset.act==='edit'){
+        openEditor(n);
+    }else if(b.dataset.act==='share'){
+        await openShare(n);
+    }else if(b.dataset.act==='complete'){
+        b.disabled=true;
+        try{
+            const oSaved=await api(`/api/notes/${n.id}/complete`,{
+                method:'POST',body:JSON.stringify({revision:Number(n.revision)}),
+            });
             await loadAll();
+            if(n.repeatRule&&!n.completedAt&&oSaved.dueAt){
+                oCore.notifications.success('🔁 '+t('hc_stickynotes','Due date')+' · '+dt(oSaved.dueAt));
+            }
+        }finally{
+            b.disabled=false;
         }
-    }}catch(err){showError(err)}};
+    }
+    }catch(err){showError(err)}
+};
+
 $('sn-board').addEventListener('dblclick',e=>{
+    if(isStoredView())return;
     if(e.target.closest('button,a,input,select,textarea,[contenteditable="true"]'))return;
     const card=e.target.closest('.sn-card');
     if(!card)return;

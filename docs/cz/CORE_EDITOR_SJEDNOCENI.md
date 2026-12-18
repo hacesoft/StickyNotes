@@ -1,6 +1,6 @@
 # Hacesoft Shared App Core – specifikace společného editoru podle Sticky Notes 2.0.19
 
-> **Historický vývojový podklad:** funkcionalita editoru byla inventarizována na verzi 2.0.19. Ve vydané verzi 2.0.33 zůstává ukládání obsahu HTML; tento dokument není oznámením dokončené migrace na Markdown.
+> **Historický vývojový podklad:** funkcionalita editoru byla inventarizována na verzi 2.0.19. Ve verzi 2.0.35 zůstává ukládání obsahu HTML; tento dokument není oznámením dokončené migrace na Markdown.
 
 **Podklad:** zdroje `src/templates/shell.php`, `src/js/app.js`, `src/lib/Controller/EditorController.php`.
 **Cíl:** rozšířit společný editor Core o ověřené možnosti původního HTML editoru. Tento dokument nepředstavuje již hotovou migraci.

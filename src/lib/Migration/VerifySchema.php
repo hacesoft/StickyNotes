@@ -1,7 +1,13 @@
 <?php
+/* 2026-12-16 / 2.0.39 – Kompatibilní výchozí stav opakování. o objekt, s text, a pole. */
+/* 2026-12-16 / 2.0.38 – Kontrola pravidla opakování. Legenda: o objekt, s text, n číslo, a pole, b příznak. */
+/* 2026-12-16 / 2.0.37 – Kontrola tabulky historie a unikátního indexu. Legenda: o objekt, s text, n číslo, a pole. */
+/* 2026-12-16 / 2.0.36 – Kontrola umístění a revize pouze u lístečků. Legenda: o objekt, s text, n číslo, a pole, b příznak. */
+
 /**
  * Verify database structure after install/update and on maintenance:repair.
  * Hungarian notation: $o object, $a array, $s string, $i integer, $b boolean.
+ * History: 2.0.34 (2026-12-16) - verify additive optimistic-lock revision field.
  * History: 2.0.27 (2026-12-02) - native idempotent schema verification.
  * Never delete any table, column, index or user row.
  */
@@ -16,7 +22,17 @@ use OCP\Migration\IRepairStep;
 use RuntimeException;
 
 class VerifySchema implements IRepairStep {
-    private const TABLES = ['hc_stickynotes_notes' => ['columns' => ['id' => ['bigint', ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]], 'owner_uid' => ['string', ['notnull' => true, 'length' => 64]], 'title' => ['string', ['notnull' => true, 'length' => 255, 'default' => '']], 'content' => ['text', ['notnull' => true, 'default' => '']], 'color' => ['string', ['notnull' => true, 'length' => 20, 'default' => '#4f86f7']], 'category_id' => ['bigint', ['notnull' => false, 'unsigned' => true]], 'type' => ['string', ['notnull' => true, 'length' => 20, 'default' => 'note']], 'priority' => ['string', ['notnull' => true, 'length' => 20, 'default' => 'normal']], 'assigned_uid' => ['string', ['notnull' => false, 'length' => 64]], 'due_at' => ['bigint', ['notnull' => false]], 'completed_at' => ['bigint', ['notnull' => false]], 'created_at' => ['bigint', ['notnull' => true]], 'updated_at' => ['bigint', ['notnull' => true]]], 'indexes' => ['hc_stickynotes_owner_idx' => ['owner_uid'], 'hc_stickynotes_assigned_idx' => ['assigned_uid'], 'hc_stickynotes_category_idx' => ['category_id']]], 'hc_stickynotes_shares' => ['columns' => ['id' => ['bigint', ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]], 'note_id' => ['bigint', ['notnull' => true, 'unsigned' => true]], 'share_type' => ['string', ['notnull' => true, 'length' => 16]], 'share_with' => ['string', ['notnull' => true, 'length' => 64]], 'permission' => ['string', ['notnull' => true, 'length' => 16, 'default' => 'view']], 'created_at' => ['bigint', ['notnull' => true]]], 'indexes' => ['hc_stickynotes_share_note_idx' => ['note_id'], 'hc_stickynotes_share_target_idx' => ['share_type', 'share_with']]], 'hc_stickynotes_categories' => ['columns' => ['id' => ['bigint', ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]], 'owner_uid' => ['string', ['notnull' => false, 'length' => 64]], 'name' => ['string', ['notnull' => true, 'length' => 100]], 'color' => ['string', ['notnull' => true, 'length' => 20, 'default' => '#4f86f7']], 'icon' => ['string', ['notnull' => true, 'length' => 32, 'default' => '']], 'is_system' => ['boolean', ['notnull' => true, 'default' => false]], 'created_at' => ['bigint', ['notnull' => true]], 'updated_at' => ['bigint', ['notnull' => true]]], 'indexes' => ['hc_stickynotes_cat_owner_idx' => ['owner_uid']]], 'hc_stickynotes_category_shares' => ['columns' => ['id' => ['bigint', ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]], 'category_id' => ['bigint', ['notnull' => true, 'unsigned' => true]], 'share_type' => ['string', ['notnull' => true, 'length' => 16]], 'share_with' => ['string', ['notnull' => true, 'length' => 64]], 'created_at' => ['bigint', ['notnull' => true]]], 'indexes' => ['hc_stickynotes_catshare_cat_idx' => ['category_id']]]];
+    private const TABLES = ['hc_stickynotes_history' => [
+        'columns' => [
+            'id' => ['bigint', ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+            'note_id' => ['bigint', ['notnull' => true, 'unsigned' => true]],
+            'revision' => ['integer', ['notnull' => true, 'unsigned' => true]],
+            'changed_at' => ['bigint', ['notnull' => true]],
+            'changed_by' => ['string', ['notnull' => true, 'length' => 64]],
+            'payload' => ['text', ['notnull' => true]],
+        ],
+        'indexes' => ['hc_sn_hist_rev' => ['note_id', 'revision']],
+    ], 'hc_stickynotes_notes' => ['columns' => ['id' => ['bigint', ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]], 'owner_uid' => ['string', ['notnull' => true, 'length' => 64]], 'title' => ['string', ['notnull' => true, 'length' => 255, 'default' => '']], 'content' => ['text', ['notnull' => true, 'default' => '']], 'color' => ['string', ['notnull' => true, 'length' => 20, 'default' => '#4f86f7']], 'category_id' => ['bigint', ['notnull' => false, 'unsigned' => true]], 'type' => ['string', ['notnull' => true, 'length' => 20, 'default' => 'note']], 'priority' => ['string', ['notnull' => true, 'length' => 20, 'default' => 'normal']], 'assigned_uid' => ['string', ['notnull' => false, 'length' => 64]], 'due_at' => ['bigint', ['notnull' => false]], 'completed_at' => ['bigint', ['notnull' => false]], 'created_at' => ['bigint', ['notnull' => true]], 'updated_at' => ['bigint', ['notnull' => true]], 'revision' => ['integer', ['notnull' => true, 'unsigned' => true, 'default' => 1]], 'repeat_rule' => ['string', ['notnull' => true, 'length' => 128, 'default' => 'none']], 'storage_state' => ['integer', ['notnull' => true, 'unsigned' => true, 'default' => 0]]], 'indexes' => ['hc_stickynotes_owner_idx' => ['owner_uid'], 'hc_stickynotes_assigned_idx' => ['assigned_uid'], 'hc_stickynotes_category_idx' => ['category_id']]], 'hc_stickynotes_shares' => ['columns' => ['id' => ['bigint', ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]], 'note_id' => ['bigint', ['notnull' => true, 'unsigned' => true]], 'share_type' => ['string', ['notnull' => true, 'length' => 16]], 'share_with' => ['string', ['notnull' => true, 'length' => 64]], 'permission' => ['string', ['notnull' => true, 'length' => 16, 'default' => 'view']], 'created_at' => ['bigint', ['notnull' => true]]], 'indexes' => ['hc_stickynotes_share_note_idx' => ['note_id'], 'hc_stickynotes_share_target_idx' => ['share_type', 'share_with']]], 'hc_stickynotes_categories' => ['columns' => ['id' => ['bigint', ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]], 'owner_uid' => ['string', ['notnull' => false, 'length' => 64]], 'name' => ['string', ['notnull' => true, 'length' => 100]], 'color' => ['string', ['notnull' => true, 'length' => 20, 'default' => '#4f86f7']], 'icon' => ['string', ['notnull' => true, 'length' => 32, 'default' => '']], 'is_system' => ['boolean', ['notnull' => true, 'default' => false]], 'created_at' => ['bigint', ['notnull' => true]], 'updated_at' => ['bigint', ['notnull' => true]]], 'indexes' => ['hc_stickynotes_cat_owner_idx' => ['owner_uid']]], 'hc_stickynotes_category_shares' => ['columns' => ['id' => ['bigint', ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]], 'category_id' => ['bigint', ['notnull' => true, 'unsigned' => true]], 'share_type' => ['string', ['notnull' => true, 'length' => 16]], 'share_with' => ['string', ['notnull' => true, 'length' => 64]], 'created_at' => ['bigint', ['notnull' => true]]], 'indexes' => ['hc_stickynotes_catshare_cat_idx' => ['category_id']]]];
 
     public function __construct(
         private IDBConnection $oDb,
@@ -64,7 +80,11 @@ class VerifySchema implements IRepairStep {
             }
             foreach ($aDefinition['indexes'] as $sIndex => $aColumns) {
                 if (!$oTable->hasIndex($sIndex)) {
-                    $oTable->addIndex($aColumns, $sIndex);
+                    if ($sIndex === 'hc_sn_hist_rev') {
+                        $oTable->addUniqueIndex($aColumns, $sIndex);
+                    } else {
+                        $oTable->addIndex($aColumns, $sIndex);
+                    }
                     $bChange = true;
                 }
             }
@@ -95,6 +115,6 @@ class VerifySchema implements IRepairStep {
             }
         }
         $this->oConfig->setAppValue('hc_stickynotes', 'schema_integrity_verified', '1');
-        $oOutput->info('Sticky Notes database schema verified: 4 tables, existing data preserved.');
+        $oOutput->info('Sticky Notes database schema verified: 5 tables, existing data preserved.');
     }
 }

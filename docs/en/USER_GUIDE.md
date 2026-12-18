@@ -4,7 +4,7 @@
 
 [English](USER_GUIDE.md) | [Česky](../cz/USER_GUIDE_CZ.md) | [← Documentation](../en/README.md)
 
-![Sticky Notes – screenshot](https://raw.githubusercontent.com/hacesoft/nextcloud-stickynotes/main/screenshot/01.png)
+![Sticky Notes – screenshot](https://raw.githubusercontent.com/hacesoft/nextcloud-stickynotes/main/screenshot/01_1.png)
 
 ## What is Sticky Notes?
 

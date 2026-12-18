@@ -1,8 +1,21 @@
 <?php
+/* 2026-12-17 / 2.0.40 – Rozhraní počtů. Legenda: o objekt, a pole, n číslo, s text, b příznak. */
+/* 2026-12-16 / 2.0.38 – Rozhraní dávek a importu, bez proměnných. */
+/* 2026-12-16 / 2.0.37 – Rozhraní historie a uchování koše. Legenda: o objekt, s text, n číslo, a pole. */
+/* 2026-12-16 / 2.0.36 – Rozhraní archivu a koše. Legenda: o objekt, s text, n číslo, a pole, b příznak. */
+
 return [
     'routes' => [
+        ['name' => 'note#counts', 'url' => '/api/counts', 'verb' => 'GET'],
+        ['name' => 'transfer#batch', 'url' => '/api/batch', 'verb' => 'POST'],
+        ['name' => 'transfer#ingest', 'url' => '/api/import', 'verb' => 'POST'],
         ['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
         ['name' => 'page#shell', 'url' => '/shell', 'verb' => 'GET'],
+        ['name' => 'note#history', 'url' => '/api/notes/{id}/history', 'verb' => 'GET'],
+        ['name' => 'note#restoreVersion', 'url' => '/api/notes/{id}/history/restore', 'verb' => 'POST'],
+        ['name' => 'settings#retention', 'url' => '/api/settings/retention', 'verb' => 'PUT'],
+        ['name' => 'note#stored', 'url' => '/api/stored', 'verb' => 'GET'],
+        ['name' => 'note#move', 'url' => '/api/notes/{id}/move', 'verb' => 'POST'],
         ['name' => 'note#list', 'url' => '/api/notes', 'verb' => 'GET'],
         ['name' => 'editor#list', 'url' => '/api/editor', 'verb' => 'GET'],
         ['name' => 'editor#save', 'url' => '/api/notes/{id}/editor', 'verb' => 'PUT'],

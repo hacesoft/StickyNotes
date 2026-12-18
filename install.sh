@@ -1,4 +1,6 @@
 #!/bin/sh
+# 2026-12-16 / 2.0.38 – Kontrola pole repeat_rule. a pole, s text.
+# 2026-12-16 / 2.0.37 – Kontrola sloupců a indexu historie. a pole, s text.
 set -eu
 
 # Prubezny vystup do terminálu, zatimco podrobnosti jdou do docasneho logu.
@@ -373,7 +375,7 @@ CONFIG_VERSION="$(occ config:app:get "$APP_ID" installed_version 2>/dev/null || 
 # Verify the actual schema independently, even if an old verification flag
 # happens to remain from an earlier deployment. This operation is READ-ONLY.
 # No CREATE, ALTER, DROP, TRUNCATE, UPDATE or manual migration commands.
-say "Checking all four Sticky Notes tables, required columns and indexes (read-only)..."
+say "Checking all five Sticky Notes tables, required columns and indexes (read-only)..."
 docker exec -i -u www-data "$WEB_CONTAINER" php <<'PHP_VERIFY_SCHEMA'
 <?php
 /**
@@ -391,8 +393,12 @@ if (!preg_match('/^[A-Za-z0-9_]+$/D', $sPrefix)) {
 }
 $oSchema = $oDb->createSchema();
 $aRequired = [
+    'hc_stickynotes_history' => [
+        'columns' => ['id', 'note_id', 'revision', 'changed_at', 'changed_by', 'payload'],
+        'indexes' => ['hc_sn_hist_rev'],
+    ],
     'hc_stickynotes_notes' => [
-        'columns' => ['id', 'owner_uid', 'title', 'content', 'color', 'category_id', 'type', 'priority', 'assigned_uid', 'due_at', 'completed_at', 'created_at', 'updated_at'],
+        'columns' => ['id', 'owner_uid', 'title', 'content', 'color', 'category_id', 'type', 'priority', 'assigned_uid', 'due_at', 'completed_at', 'created_at', 'updated_at', 'revision', 'storage_state', 'repeat_rule'],
         'indexes' => ['hc_stickynotes_owner_idx', 'hc_stickynotes_assigned_idx', 'hc_stickynotes_category_idx'],
     ],
     'hc_stickynotes_shares' => [

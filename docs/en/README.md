@@ -23,3 +23,5 @@ Welcome to the documentation of **Hacesoft Sticky Notes** for Nextcloud. Start w
 ## Images and releases
 
 The README and App Store metadata reference three **external** screenshot URLs under `hacesoft/nextcloud-stickynotes`. They are not bundled in the source or runtime ZIP/TAR.GZ archives. These URLs should be verified before an App Store metadata update; no image files are added to the release archives. The app icon `src/img/app.svg` is a mandatory runtime asset and remains included.
+
+- [Nextcloud unified search](GLOBAL_SEARCH.md)

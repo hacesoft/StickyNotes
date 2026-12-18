@@ -1,6 +1,6 @@
 [🇨🇿 Česky](../cz/INSTALL_CZ.md) | [🇬🇧 **English**](INSTALL.md)
 
-# Installing Sticky Notes – version 2.0.33
+# Installing Sticky Notes – version 2.0.44
 
 ## Recommended: install the signed App Store release
 
@@ -20,7 +20,7 @@ The following procedure is **not intended for ordinary Nextcloud administrators*
 
 1. Back up database and runtime files as a recoverable set. Do not delete existing `stickynotes_*` or `hc_stickynotes_*` tables.
 2. Review `install.sh` and its helper scripts, container assumptions and the existing Core installation. Confirm that this particular Nextcloud environment matches the script.
-3. Extract the development project archive `hc_stickynotes-2.0.33-RAW-SOURCE.zip` outside `custom_apps/`. This archive is an unverified development input, **not** a public GitHub release. Then run from the project root:
+3. Extract the development project archive `hc_stickynotes-2.0.44-RAW-SOURCE.zip` outside `custom_apps/`. This archive is an unverified development input, **not** a public GitHub release. Then run from the project root:
 
 ```sh
 sudo sh install.sh

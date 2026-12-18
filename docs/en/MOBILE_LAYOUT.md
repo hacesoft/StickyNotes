@@ -1,8 +1,8 @@
 [🇨🇿 Česky](../cz/MOBILNI_LAYOUT.md) | [🇬🇧 **English**](MOBILE_LAYOUT.md)
 
-# Sticky Notes: mobile and tablet layout (2.0.33)
+# Sticky Notes: mobile and tablet layout (2.0.44)
 
-**Current behavior in 2.0.33:** the application uses the HC Shared App Core layout integration on Nextcloud 35. The touch interface has a single vertical scrolling region for the note board; the category/filter menu scrolls independently in an overlay drawer.
+**Current behavior in 2.0.44:** the application uses the HC Shared App Core layout integration on Nextcloud 35. The touch interface has a single vertical scrolling region for the note board; the category/filter menu scrolls independently in an overlay drawer.
 
 ## Scroll through the board
 

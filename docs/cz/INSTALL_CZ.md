@@ -1,6 +1,6 @@
 [🇨🇿 **Česky**](INSTALL_CZ.md) | [🇬🇧 English](../en/INSTALL.md)
 
-# Instalace Žlutých lístečků – verze 2.0.33
+# Instalace Žlutých lístečků – verze 2.0.44
 
 ## Doporučeno: podepsané vydání z Nextcloud App Store
 
@@ -20,7 +20,7 @@ Následující postup **není určen běžným správcům Nextcloudu**, funguje 
 
 1. Vytvořte společnou obnovitelnou zálohu databáze a runtime souborů. Nemažte existující tabulky `stickynotes_*` ani `hc_stickynotes_*`.
 2. Prostudujte `install.sh`, pomocné skripty, očekávané kontejnery a instalaci Core. Ověřte, že nasazení odpovídá konkrétnímu instalátoru.
-3. Rozbalte vývojový projektový archiv `hc_stickynotes-2.0.33-RAW-SOURCE.zip` **mimo** `custom_apps/`. Jde o neověřený vývojový vstup, **nikoli** veřejné vydání pro GitHub. Z kořene projektu pak spusťte:
+3. Rozbalte vývojový projektový archiv `hc_stickynotes-2.0.44-RAW-SOURCE.zip` **mimo** `custom_apps/`. Jde o neověřený vývojový vstup, **nikoli** veřejné vydání pro GitHub. Z kořene projektu pak spusťte:
 
 ```sh
 sudo sh install.sh

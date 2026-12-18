@@ -26,6 +26,9 @@ Před nasazením nad živá data ponechte existující zálohu databáze. Výsle
 
 Čtyři tabulky `hc_stickynotes_*` se při instalaci z App Storu nebo přes OCC nově vytvářejí verzovanou migrací v `lib/Migration/Version2000Date20261202000000.php`. Kroky `install` a `post-migration` ověřují tabulky, sloupce, indexy i primární klíče. Vývojářský `install.sh` používá nativní migrace OCC, pomocný `scripts/ensure-schema.php` není součástí běžné instalace. Neúplné schéma dříve používané databáze se neobnovuje potichu prázdnými tabulkami, ale hlásí se k ruční diagnostice. Před aktualizací proveďte konzistentní zálohu.
 
-### Vývojářská instalace na Nextcloudu 35 (2.0.28)
+### Vývojářská instalace na Nextcloudu 35 (2.0.44)
 
-`sudo sh install.sh` spustí nativní migrace a repair kroky přes `occ app:enable` a případný cílený upgrade aplikace přes `IAppManager::upgradeApp`. Nevolá `occ migrations:migrate`, který v některých instalacích není dostupný. Po aktivaci nezávisle a **pouze pro čtení** ověří všechny čtyři tabulky, sloupce, primární klíče a indexy. Při selhání obnoví původní kód a evidovanou verzi. Nativní databázové migrace ale mohou zůstat provedené i po návratu kódu; proto je nutná ověřená záloha databáze.
+`sudo sh install.sh` spustí nativní migrace a repair kroky přes `occ app:enable` a případný cílený upgrade aplikace přes `IAppManager::upgradeApp`. Nevolá `occ migrations:migrate`, který v některých instalacích není dostupný. Po aktivaci nezávisle a **pouze pro čtení** ověří všech pět tabulek, sloupce, primární klíče a indexy. Při selhání obnoví původní kód a evidovanou verzi. Nativní databázové migrace ale mohou zůstat provedené i po návratu kódu; proto je nutná ověřená záloha databáze.
+
+
+Po záloze a aktualizaci ověřte pátou tabulku `hc_stickynotes_history`, unikátní index `hc_sn_hist_rev` a registraci `TrashCleanupJob`. Vyzkoušejte změnu sdíleného lístečku z druhého účtu a obnovu vlastníkem. Před zapnutím úklidu zkontrolujte běh úloh Nextcloudu a zálohu.

@@ -1,6 +1,7 @@
 <?php
+/* 2026-12-17 / 2.0.40 – Volitelná osobní počítadla. Legenda: o objekt, a pole, n číslo, s text, b příznak. */
 /**
- * Hacesoft Sticky Notes user preferences.
+ * 2026-12-16 / 2.0.37 – Správcovská volba doby uchování koše.
  * Change history: 2026-11-30 — per-user pagination and note display; Dashboard widget dimensions are administrator-only app configuration.
  * 2026-12-01 / 2.0.22 — separate per-user desktop sidebar state; administrator Dashboard settings unchanged.
  * 2026-12-02 / 2.0.27: Admin-only per-app settings visibility, including independent Core 0.20.9 About policy.
@@ -136,6 +137,7 @@ class SettingsController extends Controller {
             'widgetColumns' => $aWidget['widgetColumns'],
             'widgetRows' => $aWidget['widgetRows'],
             'canManageWidget' => $this->isWidgetAdmin(),
+            'trashDays' => $this->trashDays(),
             'canManageSecurity' => $this->isWidgetAdmin(),
             'aboutVisibility' => $this->isWidgetAdmin()
                 ? $this->config->getAppValue(Application::APP_ID, 'core_about_visibility', 'all')
@@ -144,6 +146,7 @@ class SettingsController extends Controller {
             'pageSize' => (int)$this->config->getUserValue($uid, Application::APP_ID, 'page_size', '24'),
             'showAssignees' => $this->config->getUserValue($uid, Application::APP_ID, 'show_assignees', '1') === '1',
             'showCategories' => $this->config->getUserValue($uid, Application::APP_ID, 'show_categories', '1') === '1',
+            'showCounts' => $this->config->getUserValue($uid, Application::APP_ID, 'show_counts', '0') === '1',
             'showDueDates' => $this->config->getUserValue($uid, Application::APP_ID, 'show_due_dates', '1') === '1',
             'layoutWidth' => $this->config->getUserValue($uid, Application::APP_ID, 'layout_width', 'full'),
             // Vlastni volba: trvale zobrazeny panel na desktopu nebo skryty za ouskem.
@@ -165,7 +168,7 @@ class SettingsController extends Controller {
         bool $showAssignees = true, bool $showCategories = true, bool $showDueDates = true,
         bool $nextcloudEnabled = true, bool $ntfyEnabled = false,
         string $ntfyServer = 'https://ntfy.sh', string $ntfyTopic = '', ?string $ntfyToken = null,
-        array $notificationEvents = []
+        array $notificationEvents = [], ?bool $showCounts = null
     ): DataResponse {
         $modes = ['full','header','left','corner','border','badge'];
         if (!in_array($markerMode, $modes, true)) $markerMode = 'header';
@@ -213,6 +216,9 @@ class SettingsController extends Controller {
         // Presentation preferences are strictly per-user: never change note data or grants.
         $bShowAssignees = $showAssignees;
         $bShowCategories = $showCategories;
+        if ($showCounts !== null) {
+            $this->config->setUserValue($uid, Application::APP_ID, 'show_counts', $showCounts ? '1' : '0');
+        }
         $bShowDueDates = $showDueDates;
         $this->config->setUserValue($uid, Application::APP_ID, 'show_assignees', $bShowAssignees ? '1' : '0');
         $this->config->setUserValue($uid, Application::APP_ID, 'show_categories', $bShowCategories ? '1' : '0');
@@ -289,5 +295,32 @@ class SettingsController extends Controller {
         $this->config->setUserValue($this->uid(), Application::APP_ID, 'pinned_note_ids', json_encode($pinned, JSON_THROW_ON_ERROR));
         $this->config->setUserValue($this->uid(), Application::APP_ID, 'note_order', json_encode($order, JSON_THROW_ON_ERROR));
         return $this->get();
+    }
+
+    /** @return int Počet dní pro celý server, neplatná konfigurace znamená vypnuto. Pouze čtení. */
+    private function trashDays(): int {
+        $aPolicy = json_decode($this->config->getAppValue(Application::APP_ID, 'trash_policy', ''), true);
+        $nDays = $aPolicy['days'] ?? 0;
+        return in_array($nDays, [30, 60, 90], true) ? $nDays : 0;
+    }
+
+    /**
+     * @param int $days Počet dní, nula vypne úklid.
+     * @param bool $confirmed Výslovný souhlas se zapnutím trvalého mazání.
+     * @return DataResponse Stav po zápisu globálního nastavení správce.
+     */
+    public function retention(int $days, bool $confirmed = false): DataResponse {
+        if (!$this->isWidgetAdmin()) {
+            return new DataResponse(['error' => 'Administrator required'], Http::STATUS_FORBIDDEN);
+        }
+        if (!in_array($days, [0, 30, 60, 90], true) || ($days !== 0 && !$confirmed)) {
+            return new DataResponse(['error' => 'Forbidden'], Http::STATUS_BAD_REQUEST);
+        }
+        if ($days !== $this->trashDays()) {
+            $this->config->setAppValue(Application::APP_ID, 'trash_policy', json_encode([
+                'days' => $days, 'start' => time(),
+            ], JSON_THROW_ON_ERROR));
+        }
+        return new DataResponse(['trashDays' => $days]);
     }
 }

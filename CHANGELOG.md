@@ -1,5 +1,66 @@
 # Changelog
 
+## 2.0.44 — 2026-12-18
+
+Edit, share and pin come first, with archive and trash last. The editor shows when the note was created.
+
+## 2.0.43 — 2026-12-18
+
+Wider cards keep all actions in one row without scrolling. Only the toolbar background is translucent. Icons remain fully opaque on completed notes.
+
+## 2.0.42 — 2026-12-18
+
+Actions stay in one translucent row at the bottom of each card. Scroll horizontally when space is limited. Select the owner label on another user’s note to see your permissions. Only the owner can move a note to trash, even after completion. Assignment does not change ownership.
+
+## 2.0.41 — 2026-12-17
+
+New sticky note comes first in the sidebar. **Tools** below Filters separates bulk moves, JSON import and JSON export. Export is restricted to your own notes in the current view outside trash. Sharing or assignment alone does not grant export access. Import creates private copies in the signed-in account.
+
+## 2.0.40 — 2026-12-17
+
+Fixed HTTP 500 when moving notes, updating content or saving formatting. The next revision is bound as an integer while checking the previous revision. No schema changes.
+
+Use × to save changes across tabs. Clicking outside or pressing Escape leaves settings open. Sections are saved sequentially. On failure the dialog keeps pending edits and previously saved sections remain in effect. Enabling automatic deletion still requires administrator confirmation.
+
+**All active notes** includes unfinished owned, shared and assigned notes. Enable **Show counts in the menu** under Application layout per account, off by default. Category counts reflect the current filter and filter counts reflect the current category. All active notes resets the category. Counts cover all pages before text search.
+
+## 2.0.39 — 2026-12-16
+
+Fix for step 15/19 on Nextcloud 35. Migration 2000Date20261216140000 now defaults the required `repeat_rule` column to `none`. Existing tasks remain non-recurring. After a failed 2.0.38 installation use the complete new package without uninstalling or editing the database.
+
+## 2.0.38 — 2026-12-16
+
+Added private duplicates and templates, four calendar intervals, revision-checked bulk moves and JSON transfer. Fixed the time shift when opening the editor. Native migration adds `repeat_rule`.
+
+## 2.0.37 — 2026-12-16
+
+**Version history 🕘** is available on your own regular and completed notes. Select a previous version by number, change time and the account that made the change. The preview shows plain text. Confirmation restores the title, content and formatting. Current recipients can see the restored content. Sharing, category, due date and completion stay unchanged. Restore the previous snapshot to undo this action.
+
+Each note retains up to 20 previous content versions starting with the first edit after the upgrade. State changes, moves and unchanged saves do not create snapshots, so revision numbers can have gaps. Return a note from trash or archive before viewing history.
+
+**Settings → Access and visibility → Trash.** Automatic deletion is off by default. An administrator can confirm 30, 60 or 90 days for all users. Retention starts when the note enters trash or when the policy is enabled or changed, whichever is later. An hourly Nextcloud job permanently removes up to 50 expired notes per run, including history, formatting, shares and assignments. Turning it off stops future scheduled cleanup. Purged notes can only be recovered from a backup.
+
+## 2.0.36 — 2026-12-16
+
+**Archive and trash.** Owners can archive (📦) or trash (🗑) a note. Both folders appear under Filters with read-only plain-text previews. Moving a note hides it from recipients, Dashboard, unified search and future reminders. Local search still works in each folder.
+
+Use ↩ to restore the previous location. Notes trashed from the archive return there first. Returning to the board restores access according to retained shares and assignments, with formatting and due dates intact. Completed tasks return to **Done**. Trash is never emptied automatically. Notes deleted before the upgrade cannot be recovered through this feature.
+
+## 2.0.35 — 2026-12-16
+
+- Registered a Nextcloud 35 unified search provider for note titles and plain-text content, paginated results, and deep links to individual notes.
+- Search applies owner, direct/group assignment and user/group sharing ACL in the server-side database query, using the current user's Nextcloud-provided identity. No external indexing or search service is used.
+- Preserved the existing `?note=ID` deep link, mobile scrolling, 2.0.34 revision checks, native migrations, private settings and stable CSS/JS assets.
+- Added isolated regression checks and CZ/EN instructions. No new database migration or translation keys are needed.
+
+## 2.0.34 — 2026-12-16
+
+- First incremental enhancement inspired by Quick notes: revision-based protection against concurrent shared-note overwrites (monotonic revision, atomic compare-and-swap and HTTP 409). Unsaved drafts stay in the open editor on conflicts.
+- Plain text and formatted HTML are saved in one server operation. The legacy standalone editor endpoint also requires a revision. Completing and deleting a note checks its revision. Existing permissions and notifications remain unchanged.
+- Added a native additive migration for the `revision` column, default 1, without modifying applied migrations or deleting data.
+- Updated the first external screenshot link from 01.png to 01_1.png; 02.png and 03.png unchanged and no screenshots bundled.
+- Three new messages translated into all 11 languages; CZ/EN docs added. Stable CSS/JS asset names retained.
+
 ## 2.0.33 — 2026-12-06
 
 - Fixed **vertical scrolling of the entire sticky note board on touch phones and tablets**. Version 2.0.32 addressed note reordering, not the inability to reach the notes below the first visible card.

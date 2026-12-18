@@ -1,5 +1,66 @@
 # Historie změn
 
+## 2.0.44 — 2026-12-18
+
+Lišta začíná úpravou, sdílením a připnutím. Archiv a koš jsou na konci. Editor ukazuje datum a čas vytvoření lístečku.
+
+## 2.0.43 — 2026-12-18
+
+Širší lístečky zachovávají všechny ikony v jediném řádku bez posuvníku. Průhledné je jen pozadí panelu. Ikony zůstávají plně viditelné také u dokončených lístečků.
+
+## 2.0.42 — 2026-12-18
+
+Nástroje jsou v jednom poloprůhledném pruhu u spodního okraje karty. V úzkém prostoru posuňte pruh vodorovně. Na cizím lístečku klepněte na vlastníka pro zobrazení oprávnění. Do koše může lísteček přesunout pouze vlastník, a to i po dokončení. Přiřazení nezmění vlastníka.
+
+## 2.0.41 — 2026-12-17
+
+Tlačítko Nový lísteček je první položkou panelu. Pod filtry je samostatná sekce **Nástroje** pro hromadné přesuny, import a export JSON. Export nabízí pouze vlastní lístečky aktuálního pohledu mimo koš. Samotné sdílení ani přiřazení právo exportu nedává. Import vytváří soukromé kopie v účtu přihlášeného uživatele.
+
+## 2.0.40 — 2026-12-17
+
+Opravena chyba HTTP 500 při přesunech, změnách obsahu a formátování. Nová revize se předává jako číslo při kontrole původní revize. Databázové schéma se nemění.
+
+Křížek × uloží změny všech karet nastavení. Kliknutí mimo okno ani Escape je nezavře. Změny jednotlivých částí se zapisují postupně. Při chybě zůstanou rozepsané hodnoty v okně a již uložené změny zůstávají platné. Zapnutí automatického mazání nadále vyžaduje potvrzení správce.
+
+**Všechny aktivní** zahrnují vlastní, sdílené a přiřazené nedokončené lístečky. Osobní volbu **Zobrazovat počty lístečků v nabídce** najdete v Rozložení aplikace. Výchozí stav je vypnuto. Kategorie ukazují počty pro zvolený filtr, filtry pro zvolenou kategorii. Všechny aktivní ruší výběr kategorie. Počty se vztahují na všechny stránky před textovým hledáním.
+
+## 2.0.39 — 2026-12-16
+
+Oprava kroku 15/19 na Nextcloudu 35. Původní migrace 2000Date20261216140000 používá pro povinný sloupec `repeat_rule` výchozí hodnotu `none`. Původní úkoly zůstávají bez opakování. Po neúspěšné instalaci 2.0.38 použijte celý nový balíček bez odinstalace a ručních změn databáze.
+
+## 2.0.38 — 2026-12-16
+
+Přidány soukromé kopie a šablony, čtyři kalendářní intervaly, dávkové přesuny s kontrolou revizí a přenos JSON. Opraven posun termínu při otevření editoru. Nativní migrace přidává `repeat_rule`.
+
+## 2.0.37 — 2026-12-16
+
+**Historie verzí 🕘** je na vlastních běžných i dokončených lístečcích. Vyberte předchozí verzi podle čísla, času změny a účtu, který změnu provedl. Náhled zobrazí prostý text. Po potvrzení se obnoví název, obsah i formátování. Příjemci uvidí obnovený obsah podle aktuálních práv. Sdílení, kategorie, termín a dokončení se nemění. Stav před obnovou lze obnovit stejným postupem.
+
+Každý lísteček má nejvýše 20 předchozích verzí obsahu od první úpravy po aktualizaci. Změny samotného stavu, přesuny a ukládání beze změny obsahu nevytvářejí snímek. Starší revize proto nemusí mít souvislá čísla. Pro přístup k historii položku nejprve vraťte z koše nebo archivu.
+
+**Nastavení → Přístup a viditelnost → Koš.** Automatické mazání je vypnuté. Správce může pro všechny účty potvrdit 30, 60 nebo 90 dní. Lhůta běží od pozdějšího z okamžiků přesunu do koše a zapnutí nebo změny lhůty. Hodinová úloha Nextcloudu trvale odstraní nejvýše 50 prošlých položek za běh včetně jejich historie, formátování, sdílení a přiřazení. Vypnutí zastaví další plánovaný úklid. Vyprázdněné položky lze získat jen ze zálohy.
+
+## 2.0.36 — 2026-12-16
+
+**Archiv a koš.** Vlastník může přesunout lísteček do archivu (📦) nebo koše (🗑). Obě složky najde ve filtrech. Karty v nich jsou pouze pro čtení s prostým náhledem. Přesun skryje lísteček všem příjemcům, z Dashboardu, globálního hledání a z dalších připomínek. Vyhledávací pole ve složce funguje dál.
+
+Šipka ↩ obnoví původní umístění. Z koše se archivovaný lísteček vrátí do archivu. Po návratu mezi běžné lístečky se obnoví přístup podle zachovaných sdílení a přiřazení, formátování i termínu. Dokončený úkol hledejte v části **Hotovo**. Koš se automaticky nevyprazdňuje. Lístečky odstraněné před aktualizací nelze touto funkcí obnovit.
+
+## 2.0.35 — 2026-12-16
+
+- Integrované globální vyhledávání Nextcloudu 35: registrovaný `NoteSearchProvider`, titulky a prostý obsah poznámek, stránkování a odkazy přímo do konkrétního lístečku.
+- SQL hledání uplatňuje ACL vlastníka, přímého i skupinového přiřazení a sdílení. Ověření probíhá serverově pro přihlášeného uživatele; žádné dotazy se neposílají třetím stranám.
+- Zachován stávající odkaz `?note=ID`, mobilní scrollování, revize 2.0.34, nativní migrace, soukromá konfigurace a stálé CSS/JS soubory.
+- Přidán izolovaný regresní skript a CZ/EN návody. Není nutná nová DB migrace ani nové překladové klíče.
+
+## 2.0.34 — 2026-12-16
+
+- První etapa rozšíření inspirovaná Quick notes: bezpečná ochrana proti souběžnému přepsání sdílených lístečků (monotónní `revision`, atomické CAS, HTTP 409). Upozornění uchovává rozepsaný text v otevřeném editoru.
+- Text a HTML formátování se ukládají v jedné serverové operaci; samostatný starší editor endpoint také vyžaduje revizi. Dokončení a smazání lístečku kontroluje revizi. Dosavadní vlastníci, sdílení a upozornění zůstávají zachováni.
+- Přidána výhradně aditivní nativní migrace sloupce `revision` s výchozí hodnotou 1. Žádné mazání dat ani úprava dříve aplikované migrace.
+- Screenshot 01.png nahrazen veřejným odkazem na 01_1.png (bez obrázku v archivu), 02.png a 03.png beze změny.
+- Lokalizace tří nových hlášení v 11 jazycích, nové návody CZ/EN. CSS/JS ponechány se stálými názvy.
+
 ## 2.0.33 — 2026-12-06
 
 - Opraven skutečný problém mobilu: **svislé posouvání celé nástěnky**. Předchozí verze 2.0.32 řešila změnu pořadí lístečků, nikoli nemožnost listovat dolů k dalším lístečkům.

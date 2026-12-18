@@ -4,7 +4,7 @@
 
 [Česky](USER_GUIDE_CZ.md) | [English](../en/USER_GUIDE.md) | [← Dokumentace](../cz/README_CZ.md)
 
-![Žluté lístečky – snímek obrazovky](https://raw.githubusercontent.com/hacesoft/nextcloud-stickynotes/main/screenshot/01.png)
+![Žluté lístečky – snímek obrazovky](https://raw.githubusercontent.com/hacesoft/nextcloud-stickynotes/main/screenshot/01_1.png)
 
 ## Co je Sticky Notes
 

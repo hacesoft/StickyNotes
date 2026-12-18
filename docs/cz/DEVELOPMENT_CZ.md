@@ -13,7 +13,7 @@ Repozitář obsahuje úplné zdrojové kódy aplikace, ale **není sám o sobě 
 | `build-release.sh` | Sestaví nepodepsané archivy a zkontroluje jejich obsah; nejde o schválení ani podpis |
 | `release/` | Lokální vygenerované archivy, ignorované Gitem |
 
-**Předání vývojových zdrojů:** Předává se právě jeden úplný, dosud neověřený projektový archiv `hc_stickynotes-2.0.33-RAW-SOURCE.zip` s jediným kořenovým adresářem. App ID a verze v `src/appinfo/info.xml` musejí souhlasit. RAW je **pouze vývojový vstup**, nikoli soubor pro GitHub. Pro lokální kontrolní sestavení lze spustit `sh build-release.sh`. V ignorovaném adresáři `release/` vytvoří nepodepsané archivy včetně lokální projekce `-full-source.zip`. **Ta není schválena k přímému zveřejnění**; veřejný `-full-source.zip` smí vzniknout až v samostatně ověřeném vydávacím procesu. Screenshoty zůstávají na GitHubu a do archivů se nepřibalují.
+**Předání vývojových zdrojů:** Předává se právě jeden úplný, dosud neověřený projektový archiv `hc_stickynotes-2.0.44-RAW-SOURCE.zip` s jediným kořenovým adresářem. App ID a verze v `src/appinfo/info.xml` musejí souhlasit. RAW je **pouze vývojový vstup**, nikoli soubor pro GitHub. Pro lokální kontrolní sestavení lze spustit `sh build-release.sh`. V ignorovaném adresáři `release/` vytvoří nepodepsané archivy včetně lokální projekce `-full-source.zip`. **Ta není schválena k přímému zveřejnění**; veřejný `-full-source.zip` smí vzniknout až v samostatně ověřeném vydávacím procesu. Screenshoty zůstávají na GitHubu a do archivů se nepřibalují.
 
 **Oddělení vydání:** Lokální archivy nejsou podepsaným ani ověřeným veřejným vydáním. Správce před zveřejněním ověří přesný obsah, podepíše výsledný instalační archiv a zveřejní pouze schválený export. Privátní klíče, certifikáty, diagnostické logy, interní auditní dokumenty ani generované sestavovací adresáře nepatří do veřejného repozitáře. Jakákoli změna podepsaného instalačního balíčku ruší jeho integritu.
 
@@ -24,3 +24,5 @@ Repozitář obsahuje úplné zdrojové kódy aplikace, ale **není sám o sobě 
 ## Stálé názvy CSS/JS / Stable frontend filenames
 
 [Správa JS/CSS souborů](SPRAVA_FRONTEND_ASSETU_CZ.md) – od verze 2.0.31 mají soubory neměnná jména, při aktualizaci se pouze přepíše obsah; historické soubory se bezpečně archivují a odstraní z Git repozitáře.
+
+Nový odkaz na `screenshot/01_1.png` je ve zdrojích; jeho existenci, integritu a případný nově schválený hash musí nezávisle ověřit Publisher.
